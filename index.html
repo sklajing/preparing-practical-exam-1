@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPE102 Practical Exam Grader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1d2421;--mute:#66706b;--line:#dfe3df;--acc:#0f7a6d;--acc-ink:#fff;--acc-soft:#e1f2ef;--ok:#16794a;--ok-soft:#e0f3e8;--bad:#b3261e;--bad-soft:#fbe5e3;--warn:#8a5a00;--warn-soft:#fdf0d5;--code-bg:#fbfcfb;--gut:#eef1ee;}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1a201d;--ink:#e6ebe8;--mute:#93a09a;--line:#2b342f;--acc:#3cc4b0;--acc-ink:#06201c;--acc-soft:#17332e;--ok:#5bd394;--ok-soft:#17301f;--bad:#ff8a80;--bad-soft:#3a1d1b;--warn:#f1c05c;--warn-soft:#352a10;--code-bg:#151a18;--gut:#1d2420;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--acc-soft);padding:1px 6px;border-radius:4px;font-size:.88em}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+</style>
+<style>
+/* start screen */
+.wrap{max-width:560px;margin:0 auto;padding:40px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.brand{font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+h1{font-size:26px;line-height:1.25;margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:4px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.big{width:100%;padding:12px;margin-top:20px;font-size:16px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.danger{color:var(--bad)}
+.note{margin-top:16px;font-size:12.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:12px}
+/* exam */
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+.top .t-title{font-weight:700}
+.top .t-meta{color:var(--mute);font-size:13px}
+.top .sp{flex:1}
+.timer{font-weight:600;font-size:18px;padding:2px 10px;border-radius:8px;background:var(--acc-soft);color:var(--acc)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.score{font-size:13px;color:var(--mute)}
+.score b{color:var(--ink);font-size:16px}
+.main{display:grid;grid-template-columns:minmax(300px,5fr) minmax(360px,6fr);gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 12px;font-weight:600;display:flex;align-items:center;gap:7px}
+.tab.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.ok{background:var(--ok)}.dot.part{background:#d9a21b}.dot.bad{background:var(--bad)}
+.pbox h2{font-size:19px;margin:0 0 4px;line-height:1.3}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:12px;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.chip.kind{color:var(--acc);border-color:var(--acc)}
+.pbody{margin:8px 0 12px}
+.sample{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sample div>b{font-size:12.5px;color:var(--mute);display:block;margin-bottom:3px}
+pre.io{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;overflow:auto;max-height:180px;white-space:pre-wrap;word-break:break-word}
+.flowbox{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;overflow:auto}
+.flowbox svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.flowcap{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+/* editor */
+.edhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.edhead .sp{flex:1}
+.editor{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.gut{background:var(--gut);color:var(--mute);text-align:right;padding:10px 8px 10px 10px;font-size:13px;line-height:20px;user-select:none;overflow:hidden;min-width:42px;white-space:pre}
+.gut .err{color:var(--bad);font-weight:700}
+textarea.code{flex:1;border:0;resize:vertical;min-height:420px;height:460px;padding:10px;font-size:13px;line-height:20px;background:transparent;color:var(--ink);tab-size:4;white-space:pre;overflow:auto}
+textarea.code:focus{outline:none}
+.editor:focus-within{border-color:var(--acc)}
+.cin{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cin textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;background:var(--code-bg);color:var(--ink);resize:vertical}
+.cin b{font-size:12.5px;color:var(--mute);display:block;margin-bottom:3px}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.actions .sp{flex:1}
+.res{margin-top:12px}
+.verdict{border-radius:10px;padding:10px 12px;font-weight:600;border:1px solid var(--line)}
+.verdict.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.verdict.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.verdict small{display:block;font-weight:400;color:inherit;opacity:.9}
+.tests{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tpill{font-size:12.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-weight:600}
+.tpill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.tpill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.detail{margin-top:10px}
+.detail .sample{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:620px){.detail .sample,.sample,.cin{grid-template-columns:1fr}}
+.hist{margin-top:12px;font-size:13px;color:var(--mute)}
+.hist span{display:inline-block;margin-right:8px}
+.errmsg{white-space:pre-wrap;font-size:13px}
+/* result */
+.rtable{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.rtable th,.rtable td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rtable th{font-size:12.5px;color:var(--mute);font-weight:600}
+.rtable td.n,.rtable th.n{text-align:right}
+.big-score{font-size:44px;font-weight:700;color:var(--acc);line-height:1}
+.copybox{width:100%;min-height:150px;margin-top:10px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--code-bg);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal .card{max-width:420px;width:100%}
+</style>
+</head>
+<body>
+<div id="start" class="wrap">
+  <div class="card">
+    <div class="brand">CPE102 · Practical Exam</div>
+    <h1>ห้องสอบ Practical (C++)</h1>
+    <p class="sub">5 ข้อ ข้อละ 20 คะแนน หัวข้อ if-else · while · function · cmath · string ส่งตรวจได้เลย ระบบจะบอกแค่ว่าถูกหรือผิด ไม่บอกว่าผิดตรงไหน</p>
+    <label for="name">ชื่อเล่น หรือชื่ออะไรก็ได้ (ไม่บังคับ)</label>
+    <input type="text" id="name" placeholder="เว้นว่างได้" autocomplete="off">
+    <div class="hint">เป็นแค่ซ้อมสอบ ไม่ต้องใส่ชื่อจริงหรือรหัสนักศึกษา ผลสรุปจะขึ้นชื่อที่ใส่ไว้ตรงนี้ ถ้าเว้นว่างจะขึ้นว่า "ไม่ระบุชื่อ"</div>
+    <div class="row2">
+      <div><label for="setSel">เลือกชุดข้อสอบ</label><select id="setSel"></select></div>
+      <div><label for="limit">เวลาสอบ (นาที)</label><input type="number" id="limit" value="120" min="0" max="600"><div class="hint">0 = ไม่จับเวลา</div></div>
+    </div>
+    <label for="mult">สัดส่วนคะแนนตามจำนวนครั้งที่ส่งผิด (%)</label>
+    <input type="text" id="mult" value="100,80,75,50" autocomplete="off">
+    <div class="hint">เรียงตามจำนวนครั้งที่ส่งผิดก่อนผ่าน: ผิด 0 ครั้ง = 100%, ผิด 1 ครั้ง = 80%, ผิด 2 ครั้ง = 75%, ผิด 3 ครั้งขึ้นไป = 50% (ค่าสุดท้ายใช้กับทุกครั้งที่เกินจากนั้น) คิดจากคะแนนดิบของข้อนั้น ส่งแล้วไม่ผ่านทุก test (รวมถึง Compile Error) นับเป็นส่งผิด</div>
+    <button class="btn pri big" id="goBtn">เริ่มสอบ</button>
+    <div id="resumeBox" class="hidden note"></div>
+    <div class="note">ไม่มีปุ่มรันทดสอบ ตรวจโค้ดให้ดีก่อนกดส่ง ตัวตรวจรันโค้ดด้วยตัวแปล C++ ชุดย่อยในเบราว์เซอร์ (ไม่ใช่ g++ จริง) รองรับเนื้อหาของวิชา</div>
+  </div>
+</div>
+
+<div id="exam" class="hidden">
+  <div class="top">
+    <span class="t-title" id="tSet"></span>
+    <span class="t-meta" id="tName"></span>
+    <span class="sp"></span>
+    <span class="timer mono" id="tTimer">--:--</span>
+    <button class="btn" id="finBtn">ส่งข้อสอบ</button>
+  </div>
+  <div class="main">
+    <section>
+      <div class="tabs" id="tabs"></div>
+      <div class="card pbox" id="pbox"></div>
+    </section>
+    <section>
+      <div class="card">
+        <div class="edhead"><b>โค้ดของคุณ</b><span class="sp"></span>
+          <button class="btn" id="resetBtn">คืนค่าโค้ดเริ่มต้น</button></div>
+        <div class="editor"><div class="gut mono" id="gut"></div>
+          <textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code editor"></textarea></div>
+        <div class="actions">
+          <span class="sp"></span>
+          <button class="btn pri" id="subBtn">ส่งตรวจ</button>
+        </div>
+        <div class="res" id="res"></div>
+        <div class="hist" id="hist"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="result" class="wrap hidden" style="max-width:760px"></div>
+<div id="modal"></div>
+<script id="interp">
+// ===== Mini C++ interpreter (subset for CPE102) : part 1 lexer =====
+(function(G){
+'use strict';
+class CErr extends Error{constructor(kind,msg,line){super(msg);this.kind=kind;this.line=line||0;}}
+const TYPEWORDS=new Set(['int','double','float','char','bool','string','void','long','short','unsigned','signed','size_t','auto']);
+function lex(src){
+  const toks=[];let i=0,line=1;const n=src.length;
+  const ops3=['<<=','>>='];
+  const ops2=['<<','>>','<=','>=','==','!=','&&','||','++','--','+=','-=','*=','/=','%=','::','->'];
+  while(i<n){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue;}
+    if(/\s/.test(c)){i++;continue;}
+    if(c==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;continue;}
+    if(c==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){if(src[i]==='\n')line++;i++;}i+=2;continue;}
+    if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue;}
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){
+      let j=i;while(j<n&&/[0-9]/.test(src[j]))j++;
+      let isF=false;
+      if(src[j]==='.'){isF=true;j++;while(j<n&&/[0-9]/.test(src[j]))j++;}
+      if(/[eE]/.test(src[j]||'')&&/[0-9+\-]/.test(src[j+1]||'')){isF=true;j+=2;while(j<n&&/[0-9]/.test(src[j]))j++;}
+      const txt=src.slice(i,j);let suf='';
+      while(j<n&&/[fFlLuU]/.test(src[j])){suf+=src[j];j++;}
+      toks.push({t:'num',v:parseFloat(txt),isF:isF||/[fF]/.test(suf),isFloat:/[fF]/.test(suf),isLong:/[lL]/.test(suf)&&!isF,line});
+      i=j;continue;
+    }
+    if(/[A-Za-z_]/.test(c)){
+      let j=i;while(j<n&&/[A-Za-z0-9_]/.test(src[j]))j++;
+      const w=src.slice(i,j);
+      if(w==='std'&&src[j]===':'&&src[j+1]===':'){i=j+2;continue;}
+      toks.push({t:'id',v:w,line});i=j;continue;
+    }
+    if(c==='"'||c==="'"){
+      let j=i+1,s='';
+      while(j<n&&src[j]!==c){
+        if(src[j]==='\n')throw new CErr('CE','missing terminating '+c+' character',line);
+        if(src[j]==='\\'){j++;const e=src[j];
+          const m={n:'\n',t:'\t',r:'\r','0':'\0','\\':'\\',"'":"'",'"':'"'};
+          s+=(e in m)?m[e]:e;j++;
+        }else{s+=src[j];j++;}
+      }
+      if(j>=n)throw new CErr('CE','missing terminating '+c+' character',line);
+      if(c==="'"){if(s.length!==1)throw new CErr('CE','invalid character literal',line);toks.push({t:'chr',v:s.charCodeAt(0),line});}
+      else toks.push({t:'str',v:s,line});
+      i=j+1;continue;
+    }
+    const t3=src.substr(i,3);
+    if(ops3.includes(t3)){toks.push({t:'op',v:t3,line});i+=3;continue;}
+    const t2=src.substr(i,2);
+    if(ops2.includes(t2)){toks.push({t:'op',v:t2,line});i+=2;continue;}
+    if('+-*/%=<>!&|^~?:;,.(){}[]'.includes(c)){toks.push({t:'op',v:c,line});i++;continue;}
+    throw new CErr('CE',"stray '"+c+"' in program",line);
+  }
+  toks.push({t:'eof',v:'<eof>',line});
+  return toks;
+}
+G.__cpp={CErr,TYPEWORDS,lex};
+})(typeof window!=='undefined'?window:globalThis);
+// ===== part 2 parser =====
+(function(G){
+'use strict';
+const {CErr,TYPEWORDS,lex}=G.__cpp;
+function parse(src){
+  const T=lex(src);let p=0;
+  const peek=(o=0)=>T[Math.min(p+o,T.length-1)];
+  const isOp=(v,o=0)=>{const t=peek(o);return t.t==='op'&&t.v===v;};
+  const isId=(v,o=0)=>{const t=peek(o);return t.t==='id'&&t.v===v;};
+  function err(msg,tok){tok=tok||peek();throw new CErr('CE',msg,tok.line);}
+  function expectOp(v){
+    if(!isOp(v)){const t=peek();
+      // report at previous token line for missing ';'
+      const prev=T[Math.max(p-1,0)];
+      err("expected '"+v+"' before '"+(t.t==='eof'?'end of file':t.v)+"'",(v===';'||v===')')&&prev?prev:t);}
+    return T[p++];
+  }
+  function startsType(o=0){
+    const t=peek(o);
+    if(t.t!=='id')return false;
+    if(t.v==='const')return true;
+    return TYPEWORDS.has(t.v);
+  }
+  function parseType(){
+    let isConst=false;
+    while(isId('const')){p++;isConst=true;}
+    const words=[];
+    while(peek().t==='id'&&TYPEWORDS.has(peek().v)){words.push(peek().v);p++;}
+    if(!words.length)err('expected a type');
+    let base;
+    const w=words.join(' ');
+    if(words.includes('double'))base='double';
+    else if(words.includes('float'))base='float';
+    else if(words.includes('string'))base='string';
+    else if(words.includes('char'))base='char';
+    else if(words.includes('bool'))base='bool';
+    else if(words.includes('void'))base='void';
+    else if(words.includes('auto'))base='auto';
+    else if(words.includes('long')||words.includes('size_t'))base='long';
+    else base='int';
+    while(isId('const')){p++;}
+    let ref=false;
+    if(isOp('&')){p++;ref=true;}
+    return {base,ref,isConst};
+  }
+  // ---------- expressions ----------
+  function parseExpr(){return parseAssign();}
+  function parseAssign(){
+    const l=parseCond();
+    const t=peek();
+    if(t.t==='op'&&['=','+=','-=','*=','/=','%='].includes(t.v)){
+      p++;const r=parseAssign();
+      return {k:'asg',op:t.v,l,r,line:t.line};
+    }
+    return l;
+  }
+  function parseCond(){
+    const c=parseBin(0);
+    if(isOp('?')){const q=T[p++];const a=parseAssign();expectOp(':');const b=parseCond();return {k:'cond',c,a,b,line:q.line};}
+    return c;
+  }
+  const LEVELS=[['||'],['&&'],['==','!='],['<','>','<=','>='],['<<','>>'],['+','-'],['*','/','%']];
+  function parseBin(lv){
+    if(lv>=LEVELS.length)return parseUnary();
+    let l=parseBin(lv+1);
+    for(;;){
+      const t=peek();
+      if(t.t==='op'&&LEVELS[lv].includes(t.v)){
+        p++;const r=parseBin(lv+1);
+        l=(t.v==='&&'||t.v==='||')?{k:'logic',op:t.v,l,r,line:t.line}:{k:'bin',op:t.v,l,r,line:t.line};
+      }else return l;
+    }
+  }
+  function parseUnary(){
+    const t=peek();
+    if(t.t==='op'){
+      if(t.v==='!'||t.v==='-'||t.v==='+'){p++;return {k:'un',op:t.v,e:parseUnary(),line:t.line};}
+      if(t.v==='++'||t.v==='--'){p++;return {k:'pre',op:t.v,e:parseUnary(),line:t.line};}
+      if(t.v==='('&&startsType(1)){
+        // C-style cast
+        p++;const ty=parseType();expectOp(')');
+        return {k:'cast',ty,e:parseUnary(),line:t.line};
+      }
+    }
+    return parsePostfix();
+  }
+  function parseArgs(){
+    const a=[];expectOp('(');
+    if(!isOp(')')){for(;;){a.push(parseAssign());if(isOp(',')){p++;continue;}break;}}
+    expectOp(')');return a;
+  }
+  function parsePostfix(){
+    let e=parsePrimary();
+    for(;;){
+      const t=peek();
+      if(t.t!=='op')break;
+      if(t.v==='['){p++;const i=parseExpr();expectOp(']');e={k:'idx',e,i,line:t.line};}
+      else if(t.v==='.'){p++;const nm=peek();if(nm.t!=='id')err('expected member name');p++;
+        if(isOp('(')){e={k:'mcall',obj:e,name:nm.v,args:parseArgs(),line:t.line};}
+        else err("'"+nm.v+"' is not a data member");}
+      else if(t.v==='++'||t.v==='--'){p++;e={k:'post',op:t.v,e,line:t.line};}
+      else break;
+    }
+    return e;
+  }
+  function parsePrimary(){
+    const t=peek();
+    if(t.t==='num'){p++;return {k:'num',v:t.v,isF:t.isF,isFloat:t.isFloat,isLong:t.isLong,line:t.line};}
+    if(t.t==='str'){p++;let s=t.v;while(peek().t==='str'){s+=peek().v;p++;}return {k:'str',v:s,line:t.line};}
+    if(t.t==='chr'){p++;return {k:'chr',v:t.v,line:t.line};}
+    if(t.t==='op'&&t.v==='('){p++;const e=parseExpr();expectOp(')');return e;}
+    if(t.t==='id'){
+      if(t.v==='true'||t.v==='false'){p++;return {k:'bool',v:t.v==='true',line:t.line};}
+      if(TYPEWORDS.has(t.v)&&t.v!=='auto'&&t.v!=='void'){
+        // functional cast or constructor: int(x), string("a")
+        const ty=parseType();
+        if(isOp('::')){p++;const m=peek();p++;return {k:'id',name:'string::'+m.v,line:t.line};}
+        const args=parseArgs();
+        return {k:'cast',ty,e:args[0],args,line:t.line};
+      }
+      p++;
+      if(isOp('('))return {k:'call',name:t.v,args:parseArgs(),line:t.line};
+      return {k:'id',name:t.v,line:t.line};
+    }
+    err("expected primary-expression before '"+(t.t==='eof'?'end of file':t.v)+"'");
+  }
+  // ---------- statements ----------
+  function parseDecl(){
+    const line=peek().line;
+    const ty=parseType();
+    const items=[];
+    for(;;){
+      let ref=ty.ref;
+      if(isOp('&')){p++;ref=true;}
+      const nm=peek();if(nm.t!=='id')err('expected unqualified-id before '+(nm.t==='eof'?'end of file':"'"+nm.v+"'"));
+      p++;
+      const it={name:nm.v,dims:[],init:null,ctor:null,ref,line:nm.line};
+      while(isOp('[')){p++;if(isOp(']')){it.dims.push(null);}else it.dims.push(parseExpr());expectOp(']');}
+      if(isOp('=')){p++;
+        if(isOp('{')){p++;const arr=[];if(!isOp('}')){for(;;){arr.push(parseAssign());if(isOp(',')){p++;if(isOp('}'))break;continue;}break;}}expectOp('}');it.init={k:'list',items:arr};}
+        else it.init=parseAssign();
+      }else if(isOp('{')){p++;const arr=[];if(!isOp('}')){for(;;){arr.push(parseAssign());if(isOp(',')){p++;continue;}break;}}expectOp('}');it.init={k:'list',items:arr};}
+      else if(isOp('(')){it.ctor=parseArgs();}
+      items.push(it);
+      if(isOp(',')){p++;continue;}
+      break;
+    }
+    expectOp(';');
+    return {k:'decl',ty,items,line};
+  }
+  function parseBlock(){
+    const o=expectOp('{');const body=[];
+    while(!isOp('}')){if(peek().t==='eof')err("expected '}' at end of input");body.push(parseStmt());}
+    p++;return {k:'blk',body,line:o.line};
+  }
+  function parseStmt(){
+    const t=peek();
+    if(t.t==='op'){
+      if(t.v==='{')return parseBlock();
+      if(t.v===';'){p++;return {k:'blk',body:[],line:t.line};}
+    }
+    if(t.t==='id'){
+      switch(t.v){
+        case 'if':{p++;expectOp('(');const c=parseExpr();expectOp(')');const a=parseStmt();let b=null;if(isId('else')){p++;b=parseStmt();}return {k:'if',c,a,b,line:t.line};}
+        case 'while':{p++;expectOp('(');const c=parseExpr();expectOp(')');const body=parseStmt();return {k:'while',c,body,line:t.line};}
+        case 'do':{p++;const body=parseStmt();if(!isId('while'))err("expected 'while' before '"+peek().v+"'");p++;expectOp('(');const c=parseExpr();expectOp(')');expectOp(';');return {k:'do',body,c,line:t.line};}
+        case 'for':{p++;expectOp('(');let init=null;
+          if(isOp(';')){p++;}else if(startsType()){init=parseDecl();}else{const e=parseExpr();expectOp(';');init={k:'expr',e,line:t.line};}
+          let c=null;if(!isOp(';'))c=parseExpr();expectOp(';');
+          let step=null;if(!isOp(')'))step=parseExpr();expectOp(')');
+          const body=parseStmt();return {k:'for',init,c,step,body,line:t.line};}
+        case 'return':{p++;let e=null;if(!isOp(';'))e=parseExpr();expectOp(';');return {k:'ret',e,line:t.line};}
+        case 'break':{p++;expectOp(';');return {k:'brk',line:t.line};}
+        case 'continue':{p++;expectOp(';');return {k:'cont',line:t.line};}
+        case 'else':err("expected primary-expression before 'else'");
+        case 'switch':case 'goto':err("'"+t.v+"' is not supported in this grader");
+      }
+      if(startsType()&&!(TYPEWORDS.has(t.v)&&isOp('(',1)&&t.v!=='auto')){return parseDecl();}
+    }
+    const e=parseExpr();expectOp(';');
+    return {k:'expr',e,line:t.line};
+  }
+  // ---------- program ----------
+  const funcs=[],globals=[];
+  while(peek().t!=='eof'){
+    if(isId('using')){while(!isOp(';')){if(peek().t==='eof')err("expected ';'");p++;}p++;continue;}
+    if(isOp(';')){p++;continue;}
+    if(!startsType())err("expected declaration before '"+peek().v+"'");
+    // function or global?
+    const save=p;const line=peek().line;
+    const ty=parseType();
+    const nm=peek();
+    if(nm.t!=='id')err("expected unqualified-id before '"+nm.v+"'");
+    if(isOp('(',1)){
+      p+=2;const params=[];
+      if(isId('void')&&isOp(')',1)){p++;}
+      else if(!isOp(')')){
+        for(;;){
+          const pt=parseType();let pn='';
+          if(peek().t==='id'){pn=peek().v;p++;}
+          let isArr=false;
+          while(isOp('[')){p++;if(!isOp(']'))parseExpr();expectOp(']');isArr=true;}
+          if(isOp('*')){}
+          params.push({ty:pt,name:pn,isArr});
+          if(isOp(',')){p++;continue;}break;
+        }
+      }
+      expectOp(')');
+      if(isOp(';')){p++;funcs.push({name:nm.v,ret:ty,params,body:null,line:nm.line});continue;}
+      const body=parseBlock();
+      funcs.push({name:nm.v,ret:ty,params,body,line:nm.line});
+    }else{p=save;globals.push(parseDecl());}
+  }
+  return {funcs,globals};
+}
+G.__cpp.parse=parse;
+})(typeof window!=='undefined'?window:globalThis);
+// ===== part 3 static checker =====
+(function(G){
+'use strict';
+const {CErr}=G.__cpp;
+const BUILTIN_FN=new Set('sqrt pow abs fabs ceil floor round trunc sin cos tan asin acos atan atan2 exp log log10 log2 fmod cbrt hypot sinh cosh tanh toupper tolower isdigit isalpha isupper islower isalnum isspace min max swap to_string stoi stod stol getline setprecision setw setfill exit'.split(' '));
+const BUILTIN_ID=new Set(['cin','cout','cerr','endl','fixed','left','right','M_PI','M_E','INT_MAX','INT_MIN','string::npos','string::size_type']);
+function check(prog){
+  const fns=new Map();
+  const scopes=[new Map()];
+  const push=()=>scopes.push(new Map());
+  const pop=()=>scopes.pop();
+  function declare(name,info,line){
+    const top=scopes[scopes.length-1];
+    if(top.has(name))throw new CErr('CE',"redeclaration of '"+name+"'",line);
+    top.set(name,info);
+  }
+  function lookup(name){for(let i=scopes.length-1;i>=0;i--){if(scopes[i].has(name))return scopes[i].get(name);}return null;}
+  function ex(e){
+    if(!e)return;
+    switch(e.k){
+      case 'num':case 'str':case 'chr':case 'bool':return;
+      case 'id':if(!lookup(e.name)&&!BUILTIN_ID.has(e.name))throw new CErr('CE',"'"+e.name+"' was not declared in this scope",e.line);return;
+      case 'bin':case 'logic':ex(e.l);ex(e.r);return;
+      case 'un':case 'pre':case 'post':ex(e.e);if(e.k!=='un')constCheck(e.e,e.line);return;
+      case 'asg':ex(e.l);ex(e.r);constCheck(e.l,e.line);return;
+      case 'cond':ex(e.c);ex(e.a);ex(e.b);return;
+      case 'idx':ex(e.e);ex(e.i);return;
+      case 'cast':if(e.args)e.args.forEach(ex);else ex(e.e);return;
+      case 'mcall':ex(e.obj);e.args.forEach(ex);return;
+      case 'call':{
+        e.args.forEach(ex);
+        if(lookup(e.name)&&!fns.has(e.name))throw new CErr('CE',"'"+e.name+"' cannot be used as a function",e.line);
+        if(fns.has(e.name)){const f=fns.get(e.name);
+          if(f.params.length!==e.args.length)throw new CErr('CE',"wrong number of arguments to function '"+e.name+"' (expected "+f.params.length+", got "+e.args.length+")",e.line);
+          f.params.forEach((pm,i)=>{if(pm.ty.ref&&!pm.ty.isConst&&!['id','idx'].includes(e.args[i].k))throw new CErr('CE',"cannot bind non-lvalue to reference parameter of '"+e.name+"'",e.line);});
+          return;}
+        if(!BUILTIN_FN.has(e.name))throw new CErr('CE',"'"+e.name+"' was not declared in this scope",e.line);
+        return;}
+      case 'list':e.items.forEach(ex);return;
+    }
+  }
+  function constCheck(l,line){
+    let b=l;while(b&&b.k==='idx')b=b.e;
+    if(b&&b.k==='id'){const inf=lookup(b.name);if(inf&&inf.isConst&&!(inf.isArr))throw new CErr('CE',"assignment of read-only variable '"+b.name+"'",line);}
+  }
+  function st(s){
+    switch(s.k){
+      case 'decl':
+        for(const it of s.items){
+          it.dims.forEach(d=>d&&ex(d));
+          if(it.init)ex(it.init);
+          if(it.ctor)it.ctor.forEach(ex);
+          declare(it.name,{isConst:s.ty.isConst,isArr:it.dims.length>0},it.line);
+        }return;
+      case 'expr':ex(s.e);return;
+      case 'blk':push();s.body.forEach(st);pop();return;
+      case 'if':ex(s.c);push();st(s.a);pop();if(s.b){push();st(s.b);pop();}return;
+      case 'while':ex(s.c);push();st(s.body);pop();return;
+      case 'do':push();st(s.body);pop();ex(s.c);return;
+      case 'for':push();if(s.init)st(s.init);ex(s.c);ex(s.step);push();st(s.body);pop();pop();return;
+      case 'ret':ex(s.e);return;
+    }
+  }
+  let sawMain=false;
+  // globals are checked before functions that follow them; we process in source order approximated:
+  for(const g of prog.globals)st(g);
+  for(const f of prog.funcs){
+    if(fns.has(f.name)){
+      const o=fns.get(f.name);
+      if(o.params.length!==f.params.length)throw new CErr('CE',"conflicting declaration of '"+f.name+"'",f.line);
+      if(o.body&&f.body)throw new CErr('CE',"redefinition of '"+f.name+"'",f.line);
+      if(f.body){o.body=f.body;}
+    }else fns.set(f.name,f);
+    if(f.name==='main')sawMain=true;
+    if(!f.body)continue;
+    push();
+    for(const pm of f.params){if(pm.name)declare(pm.name,{isConst:pm.ty.isConst,isArr:pm.isArr},f.line);}
+    // function body: params and top-level locals share a scope
+    for(const s of f.body.body)st(s);
+    pop();
+  }
+  for(const f of fns.values())if(!f.body)throw new CErr('CE',"undefined reference to '"+f.name+"'",f.line);
+  if(!sawMain)throw new CErr('CE',"undefined reference to 'main'",0);
+}
+G.__cpp.check=check;
+})(typeof window!=='undefined'?window:globalThis);
+// ===== part 4a runtime helpers =====
+(function(G){
+'use strict';
+const {CErr}=G.__cpp;
+const V=(t,v)=>({t,v});
+const NUM=new Set(['int','long','double','float','char','bool']);
+function isNum(x){return NUM.has(x.t);}
+function coerce(ty,val,line){
+  if(ty==='string'){
+    if(val.t==='string')return V('string',val.v);
+    if(val.t==='char')return V('string',String.fromCharCode(val.v));
+    throw new CErr('CE',"cannot convert to 'std::string' from '"+val.t+"'",line);
+  }
+  if(!isNum(val)){throw new CErr('CE',"cannot convert '"+(val.t==='string'?'std::string':val.t)+"' to '"+ty+"' in assignment",line);}
+  let x=val.v;
+  switch(ty){
+    case 'int':return V('int',Number.isFinite(x)?(Math.trunc(x)|0):0);
+    case 'long':return V('long',Number.isFinite(x)?Math.trunc(x):0);
+    case 'double':return V('double',x);
+    case 'float':return V('float',Math.fround(x));
+    case 'char':return V('char',((Math.trunc(x)|0)<<24)>>24);
+    case 'bool':return V('bool',x!==0?1:0);
+  }
+  throw new CErr('CE','bad type '+ty,line);
+}
+function defVal(ty){return ty==='string'?V('string',''):V(ty,0);}
+function trimZ(s){return s.indexOf('.')>=0?s.replace(/\.?0+$/,''):s;}
+function fmtG(x,p){
+  if(p===0)p=1;
+  if(x===0)return (Object.is(x,-0)?'-0':'0');
+  const e=x.toExponential(p-1);
+  const m=/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(e);
+  const ex=parseInt(m[4],10);
+  if(ex<-4||ex>=p){
+    let mant=m[2]+(m[3]?'.'+m[3]:'');mant=trimZ(mant);
+    const ae=Math.abs(ex);return m[1]+mant+'e'+(ex<0?'-':'+')+(ae<10?'0'+ae:ae);
+  }
+  return trimZ(x.toFixed(Math.max(0,p-1-ex)));
+}
+function fmtFixed(x,f){
+  const a=Math.abs(x);const sc=a*Math.pow(10,f);
+  if(f<=15&&sc<4503599627370496&&sc-Math.floor(sc)===0.5&&(Math.floor(sc)+0.5)/Math.pow(10,f)===a){
+    let q=Math.floor(sc);if(q%2===1)q+=1;
+    let s=(q/Math.pow(10,f)).toFixed(f);return (x<0?'-':'')+s;
+  }
+  return x.toFixed(f);
+}
+function fmtNum(v,st){
+  const x=v.v;
+  if(Number.isNaN(x))return '-nan';
+  if(!Number.isFinite(x))return x<0?'-inf':'inf';
+  if(st.fixed)return fmtFixed(x,st.prec);
+  return fmtG(v.t==='float'?x:x,st.prec);
+}
+G.__cpp.rt={V,isNum,coerce,defVal,fmtG,fmtFixed,fmtNum};
+})(typeof window!=='undefined'?window:globalThis);
+// ===== part 4b evaluator (core) =====
+(function(G){
+'use strict';
+const {CErr,parse,check}=G.__cpp;
+const {V,isNum,coerce,defVal,fmtNum}=G.__cpp.rt;
+const BRK={s:'brk'},CONT={s:'cont'};
+function RE(msg,line){return new CErr('RE',msg,line);}
+function run(src,input,opts){
+  opts=opts||{};
+  const maxSteps=opts.maxSteps||4000000;
+  let prog;
+  try{prog=parse(src);check(prog);}
+  catch(e){if(e instanceof CErr)return {status:'CE',output:'',message:e.message,line:e.line};throw e;}
+  const fmap=new Map();for(const f of prog.funcs){if(f.body||!fmap.has(f.name))fmap.set(f.name,f);}
+  let out='',steps=0,depth=0;
+  const ST={fixed:false,prec:6,width:0,fill:' ',left:false};
+  let inp=input||'',ip=0,failbit=false;
+  const cin={t:'stream',name:'cin'},cout={t:'stream',name:'cout'};
+  const globals=new Map();
+  function tick(line){if(++steps>maxSteps)throw new CErr('TLE','Time limit exceeded (infinite loop?)',line);}
+  function emit(s){
+    if(ST.width>s.length){const pad=ST.fill.repeat(ST.width-s.length);s=ST.left?s+pad:pad+s;}
+    ST.width=0;out+=s;
+    if(out.length>300000)throw RE('Output limit exceeded');
+  }
+  function toBool(v,line){
+    if(v.t==='stream')return !failbit;
+    if(v.t==='string')throw new CErr('CE',"could not convert std::string to bool",line);
+    return v.v!==0;
+  }
+  function rank(a,b){
+    if(a.t==='double'||b.t==='double')return 'double';
+    if(a.t==='float'||b.t==='float')return 'float';
+    if(a.t==='long'||b.t==='long')return 'long';
+    return 'int';
+  }
+  function lookup(fr,name){
+    for(let i=fr.length-1;i>=0;i--){const c=fr[i].get(name);if(c)return c;}
+    const g=globals.get(name);if(g)return g;
+    return null;
+  }
+  function strIdx(cell,i,line){
+    const s=cell;
+    if(i<0||i>s.v.length)throw RE("string index out of range: "+i,line);
+    return {t:'char',get v(){return i<s.v.length?s.v.charCodeAt(i):0;},set v(x){if(i<s.v.length)s.v=s.v.slice(0,i)+String.fromCharCode(x&255)+s.v.slice(i+1);}};
+  }
+  function lval(e,fr){
+    if(e.k==='id'){const c=lookup(fr,e.name);if(!c)throw new CErr('CE',"'"+e.name+"' was not declared",e.line);return c;}
+    if(e.k==='idx'){
+      const base=e.e.k==='id'||e.e.k==='idx'?lval(e.e,fr):ctx.ev(e.e,fr);
+      const i=ctx.ev(e.i,fr);if(!isNum(i)||i.t==='double'||i.t==='float')throw new CErr('CE','array subscript is not an integer',e.line);
+      if(base.t==='string')return strIdx(base,i.v,e.line);
+      if(base.t!=='arr')throw new CErr('CE',"invalid types for array subscript",e.line);
+      if(i.v<0||i.v>=base.a.length)throw RE('Array index out of range: '+i.v+' (size '+base.a.length+')',e.line);
+      return base.a[i.v];
+    }
+    throw new CErr('CE','lvalue required as left operand of assignment',e.line);
+  }
+  function binop(op,a,b,line){
+    if(a.t==='stream'||b.t==='stream')throw new CErr('CE',"invalid operands to binary expression",line);
+    if(a.t==='string'||b.t==='string'||a.t==='manip'||b.t==='manip'){
+      if(a.t==='arr'||b.t==='arr')throw new CErr('CE','invalid operands',line);
+      let x=a.t==='char'?String.fromCharCode(a.v):a.v,y=b.t==='char'?String.fromCharCode(b.v):b.v;
+      if(a.t==='manip'||b.t==='manip')throw new CErr('CE','invalid operands',line);
+      if((a.t!=='string'&&a.t!=='char')||(b.t!=='string'&&b.t!=='char'))throw new CErr('CE',"no match for 'operator"+op+"' (operand types are '"+(a.t==='string'?'std::string':a.t)+"' and '"+(b.t==='string'?'std::string':b.t)+"')",line);
+      switch(op){
+        case '+':return V('string',x+y);
+        case '==':return V('bool',x===y?1:0);case '!=':return V('bool',x!==y?1:0);
+        case '<':return V('bool',x<y?1:0);case '>':return V('bool',x>y?1:0);
+        case '<=':return V('bool',x<=y?1:0);case '>=':return V('bool',x>=y?1:0);
+      }
+      throw new CErr('CE',"no match for 'operator"+op+"' with std::string",line);
+    }
+    if(!isNum(a)||!isNum(b))throw new CErr('CE','invalid operands to binary expression',line);
+    const x=a.v,y=b.v;
+    switch(op){
+      case '==':return V('bool',x===y?1:0);case '!=':return V('bool',x!==y?1:0);
+      case '<':return V('bool',x<y?1:0);case '>':return V('bool',x>y?1:0);
+      case '<=':return V('bool',x<=y?1:0);case '>=':return V('bool',x>=y?1:0);
+    }
+    const r=rank(a,b);
+    switch(op){
+      case '+':return fin(r,x+y);
+      case '-':return fin(r,x-y);
+      case '*':return r==='int'?V('int',Math.imul(x,y)):fin(r,x*y);
+      case '/':
+        if(r==='int'||r==='long'){if(y===0)throw RE('Floating point exception: integer division by zero',line);return fin(r,Math.trunc(x/y));}
+        return fin(r,x/y);
+      case '%':
+        if(r==='double'||r==='float')throw new CErr('CE',"invalid operands of types to binary 'operator%'",line);
+        if(y===0)throw RE('Floating point exception: modulo by zero',line);
+        return fin(r,x%y);
+      case '<<':if(r==='int'||r==='long')return V('int',x<<y);break;
+      case '>>':if(r==='int'||r==='long')return V('int',x>>y);break;
+    }
+    throw new CErr('CE','unsupported operator '+op,line);
+  }
+  function fin(r,x){
+    if(r==='int')return V('int',x|0);
+    if(r==='float')return V('float',Math.fround(x));
+    return V(r,x);
+  }
+  function streamOut(v,line){
+    if(v.t==='manip'){v.f();return;}
+    if(v.t==='arr')throw new CErr('CE','cannot print array',line);
+    switch(v.t){
+      case 'string':emit(v.v);break;
+      case 'char':emit(String.fromCharCode(v.v&255));break;
+      case 'bool':emit(v.v?'1':'0');break;
+      case 'int':case 'long':emit(String(v.v));break;
+      default:emit(fmtNum(v,ST));
+    }
+  }
+  function readToken(){
+    while(ip<inp.length&&/\s/.test(inp[ip]))ip++;
+    if(ip>=inp.length)return null;
+    let j=ip;while(j<inp.length&&!/\s/.test(inp[j]))j++;
+    const t=inp.slice(ip,j);ip=j;return t;
+  }
+  function streamIn(cell,line){
+    if(failbit)return;
+    if(cell.t==='char'){
+      while(ip<inp.length&&/\s/.test(inp[ip]))ip++;
+      if(ip>=inp.length){failbit=true;return;}
+      cell.v=inp.charCodeAt(ip++);return;
+    }
+    if(cell.t==='string'){const t=readToken();if(t===null){failbit=true;return;}cell.v=t;return;}
+    if(!isNum(cell))throw new CErr('CE','cannot read into this type',line);
+    // numeric: parse the longest valid prefix like C++
+    while(ip<inp.length&&/\s/.test(inp[ip]))ip++;
+    if(ip>=inp.length){failbit=true;return;}
+    const isInt=(cell.t==='int'||cell.t==='long'||cell.t==='bool');
+    const re=isInt?/^[+-]?\d+/:/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/;
+    const m=re.exec(inp.slice(ip));
+    if(!m){failbit=true;cell.v=0;return;}
+    ip+=m[0].length;
+    cell.v=coerce(cell.t,V('double',parseFloat(m[0]))).v;
+  }
+  const ctx={fmap,globals,ST,cin,cout,lookup,strIdx,lval,binop,toBool,streamOut,streamIn,emit,tick,rank,fin,
+    getIn:()=>({inp,get ip(){return ip;},set ip(x){ip=x;},get failbit(){return failbit;},set failbit(x){failbit=x;}}),
+    getDepth:()=>depth,setDepth:d=>{depth=d;},ev:null,exec:null,callFn:null,setOut:s=>{out+=s;}};
+  G.__cpp.ctx=ctx;
+  G.__cpp.mkctx=ctx;
+  const res=G.__cpp.finishRun(ctx,prog,()=>out);
+  return res;
+}
+G.__cpp.run=run;
+})(typeof window!=='undefined'?window:globalThis);
+// ===== part 4c evaluator (expressions) =====
+(function(G){
+'use strict';
+const {CErr}=G.__cpp;
+const {V,isNum,coerce,defVal,fmtFixed}=G.__cpp.rt;
+const BRK={s:'brk'},CONT={s:'cont'};
+const RE=(m,l)=>new CErr('RE',m,l);
+const MATH1={sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,exp:Math.exp,log:Math.log,log10:Math.log10,log2:Math.log2,ceil:Math.ceil,floor:Math.floor,cbrt:Math.cbrt,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,fabs:Math.abs,trunc:Math.trunc,round:x=>Math.sign(x)*Math.round(Math.abs(x))};
+G.__cpp.finishRun=function(ctx,prog,getOut){
+  const {fmap,globals,ST,cin,cout,lookup,lval,binop,toBool,streamOut,streamIn,emit,tick,rank,fin}=ctx;
+  const IO=ctx.getIn();
+  const manip=f=>({t:'manip',f});
+  const num=(v,line)=>{if(!isNum(v))throw new CErr('CE','expected a number',line);return v.v;};
+  function ev(e,fr){
+    switch(e.k){
+      case 'num':if(e.isF)return V(e.isFloat?'float':'double',e.isFloat?Math.fround(e.v):e.v);
+        return (e.isLong||e.v>2147483647)?V('long',e.v):V('int',e.v);
+      case 'str':return V('string',e.v);
+      case 'chr':return V('char',e.v);
+      case 'bool':return V('bool',e.v?1:0);
+      case 'id':{
+        const c=lookup(fr,e.name);if(c)return c;
+        switch(e.name){
+          case 'endl':return manip(()=>emit('\n'));
+          case 'fixed':return manip(()=>{ST.fixed=true;});
+          case 'left':return manip(()=>{ST.left=true;});
+          case 'right':return manip(()=>{ST.left=false;});
+          case 'cin':return cin;case 'cout':case 'cerr':return cout;
+          case 'M_PI':return V('double',Math.PI);case 'M_E':return V('double',Math.E);
+          case 'INT_MAX':return V('int',2147483647);case 'INT_MIN':return V('int',-2147483648);
+          case 'string::npos':return V('long',-1);
+        }
+        throw new CErr('CE',"'"+e.name+"' was not declared in this scope",e.line);}
+      case 'logic':{const l=toBool(ev(e.l,fr),e.line);
+        if(e.op==='&&')return V('bool',l&&toBool(ev(e.r,fr),e.line)?1:0);
+        return V('bool',l||toBool(ev(e.r,fr),e.line)?1:0);}
+      case 'bin':{
+        const l=ev(e.l,fr);
+        if(e.op==='<<'&&l===cout){streamOut(ev(e.r,fr),e.line);return l;}
+        if(e.op==='>>'&&l===cin){streamIn(lval(e.r,fr),e.line);return l;}
+        return binop(e.op,l,ev(e.r,fr),e.line);}
+      case 'un':{const v=ev(e.e,fr);
+        if(e.op==='!')return V('bool',toBool(v,e.line)?0:1);
+        const x=num(v,e.line);const r=(v.t==='char'||v.t==='bool')?'int':v.t;
+        return e.op==='-'?fin(r,-x):fin(r,x);}
+      case 'pre':case 'post':{
+        const c=lval(e.e,fr);if(!isNum(c))throw new CErr('CE','cannot increment this type',e.line);
+        const old=V(c.t,c.v);c.v=coerce(c.t,V('double',c.v+(e.op==='++'?1:-1))).v;
+        return e.k==='pre'?V(c.t,c.v):old;}
+      case 'asg':{
+        const c=lval(e.l,fr);if(c.t==='arr')throw new CErr('CE','invalid array assignment',e.line);
+        let r=ev(e.r,fr);
+        if(e.op!=='=')r=binop(e.op[0],V(c.t,c.v),r,e.line);
+        c.v=coerce(c.t,r,e.line).v;return V(c.t,c.v);}
+      case 'cond':return toBool(ev(e.c,fr),e.line)?ev(e.a,fr):ev(e.b,fr);
+      case 'idx':return lval(e,fr);
+      case 'cast':{
+        const b=e.ty.base;
+        if(b==='string'){
+          const a=e.args||[e.e];
+          if(!a[0])return V('string','');
+          if(a.length===2){const n=num(ev(a[0],fr));const ch=ev(a[1],fr);return V('string',String.fromCharCode(ch.v).repeat(Math.max(0,n)));}
+          return coerce('string',ev(a[0],fr),e.line);
+        }
+        if(!e.e)return defVal(b);
+        return coerce(b,ev(e.e,fr),e.line);}
+      case 'call':return call(e,fr);
+      case 'mcall':return mcall(e,fr);
+    }
+    throw new CErr('CE','unsupported expression '+e.k,e.line);
+  }
+  ctx.ev=ev;
+  function call(e,fr){
+    const f=fmap.get(e.name);
+    if(f&&f.body)return callUser(f,e.args,fr,e.line);
+    return builtin(e,fr);
+  }
+  function callUser(f,args,fr,line){
+    if(ctx.getDepth()>800)throw RE('Stack overflow (infinite recursion?)',line);
+    const scope=new Map();
+    f.params.forEach((pm,i)=>{
+      const a=args[i];
+      if(pm.isArr){const v=ev(a,fr);if(v.t!=='arr')throw new CErr('CE','argument must be an array',line);scope.set(pm.name,v);}
+      else if(pm.ty.ref&&(a.k==='id'||a.k==='idx')){scope.set(pm.name,lval(a,fr));}
+      else scope.set(pm.name,coerce(pm.ty.base,ev(a,fr),line));
+    });
+    ctx.setDepth(ctx.getDepth()+1);
+    let sig;
+    try{sig=execList(f.body.body,[scope]);}finally{ctx.setDepth(ctx.getDepth()-1);}
+    const rb=f.ret.base;
+    if(rb==='void')return V('void',0);
+    if(sig&&sig.s==='ret'&&sig.v)return coerce(rb,sig.v,line);
+    return defVal(rb);
+  }
+  function builtin(e,fr){
+    const n=e.name,line=e.line,A=e.args;
+    if(n==='swap'){const a=lval(A[0],fr),b=lval(A[1],fr);const t=a.v;a.v=b.v;b.v=t;return V('void',0);}
+    if(n==='getline'){
+      const s=lval(A[1],fr);
+      if(IO.ip>=IO.inp.length){IO.failbit=true;return cin;}
+      let j=IO.inp.indexOf('\n',IO.ip);let line_;
+      if(j<0){line_=IO.inp.slice(IO.ip);IO.ip=IO.inp.length;}else{line_=IO.inp.slice(IO.ip,j);IO.ip=j+1;}
+      s.v=line_.replace(/\r$/,'');return cin;}
+    const a=A.map(x=>ev(x,fr));
+    switch(n){
+      case 'setprecision':{const p=num(a[0]);return manip(()=>{ST.prec=p;});}
+      case 'setw':{const w=num(a[0]);return manip(()=>{ST.width=w;});}
+      case 'setfill':{const c=String.fromCharCode(a[0].v);return manip(()=>{ST.fill=c;});}
+      case 'exit':throw {exit:true};
+      case 'abs':{const x=num(a[0]);if(a[0].t==='double'||a[0].t==='float')return V(a[0].t,Math.abs(x));return V(a[0].t==='long'?'long':'int',Math.abs(x));}
+      case 'pow':return V('double',Math.pow(num(a[0]),num(a[1])));
+      case 'atan2':return V('double',Math.atan2(num(a[0]),num(a[1])));
+      case 'fmod':return V('double',num(a[0])%num(a[1]));
+      case 'hypot':return V('double',Math.hypot(num(a[0]),num(a[1])));
+      case 'min':case 'max':{
+        if(a[0].t==='string'&&a[1].t==='string'){const lt=a[0].v<a[1].v;return n==='min'?(lt?a[0]:a[1]):(lt?a[1]:a[0]);}
+        const r=rank(a[0],a[1]);const x=num(a[0]),y=num(a[1]);return fin(r,n==='min'?Math.min(x,y):Math.max(x,y));}
+      case 'toupper':{const c=num(a[0]);return V('int',(c>=97&&c<=122)?c-32:c);}
+      case 'tolower':{const c=num(a[0]);return V('int',(c>=65&&c<=90)?c+32:c);}
+      case 'isdigit':{const c=num(a[0]);return V('int',(c>=48&&c<=57)?1:0);}
+      case 'isupper':{const c=num(a[0]);return V('int',(c>=65&&c<=90)?1:0);}
+      case 'islower':{const c=num(a[0]);return V('int',(c>=97&&c<=122)?1:0);}
+      case 'isalpha':{const c=num(a[0]);return V('int',((c>=65&&c<=90)||(c>=97&&c<=122))?1:0);}
+      case 'isalnum':{const c=num(a[0]);return V('int',((c>=65&&c<=90)||(c>=97&&c<=122)||(c>=48&&c<=57))?1:0);}
+      case 'isspace':{const c=num(a[0]);return V('int',(c===32||(c>=9&&c<=13))?1:0);}
+      case 'to_string':{const v=a[0];if(v.t==='double'||v.t==='float')return V('string',fmtFixed(v.v,6));return V('string',String(v.v));}
+      case 'stoi':case 'stol':{const x=parseInt(a[0].v,10);if(Number.isNaN(x))throw RE('terminate: std::invalid_argument (stoi)',line);return V(n==='stoi'?'int':'long',x);}
+      case 'stod':{const x=parseFloat(a[0].v);if(Number.isNaN(x))throw RE('terminate: std::invalid_argument (stod)',line);return V('double',x);}
+    }
+    if(MATH1[n]){return V('double',MATH1[n](num(a[0],line)));}
+    throw new CErr('CE',"'"+n+"' was not declared in this scope",line);
+  }
+  function mcall(e,fr){
+    const o=ev(e.obj,fr);const a=e.args.map(x=>ev(x,fr));const n=e.name,line=e.line;
+    if(o===cin){
+      if(n==='ignore'){
+        if(!a.length){IO.ip++;return cin;}
+        let k=a[0].v;const d=a.length>1?a[1].v:-1;
+        while(k-->0&&IO.ip<IO.inp.length){const c=IO.inp.charCodeAt(IO.ip++);if(c===d)break;}
+        return cin;}
+      if(n==='get'){if(IO.ip>=IO.inp.length){IO.failbit=true;return V('int',-1);}return V('int',IO.inp.charCodeAt(IO.ip++));}
+      if(n==='fail')return V('bool',IO.failbit?1:0);
+      if(n==='eof')return V('bool',IO.ip>=IO.inp.length?1:0);
+      if(n==='clear'){IO.failbit=false;return V('void',0);}
+      throw new CErr('CE',"'istream' has no member named '"+n+"'",line);
+    }
+    if(o.t!=='string')throw new CErr('CE',"request for member '"+n+"' in non-class type",line);
+    const s=o.v;
+    const chOrStr=v=>v.t==='char'?String.fromCharCode(v.v):v.v;
+    switch(n){
+      case 'length':case 'size':return V('int',s.length);
+      case 'empty':return V('bool',s.length===0?1:0);
+      case 'at':{const i=a[0].v;if(i<0||i>=s.length)throw RE("terminate: std::out_of_range (basic_string::at)",line);return V('char',s.charCodeAt(i));}
+      case 'front':return V('char',s.charCodeAt(0)||0);
+      case 'back':return V('char',s.length?s.charCodeAt(s.length-1):0);
+      case 'substr':{const pos=a.length?a[0].v:0;if(pos<0||pos>s.length)throw RE("terminate: std::out_of_range (basic_string::substr)",line);
+        const len=a.length>1?a[1].v:s.length;return V('string',s.substr(pos,len));}
+      case 'find':{const from=a.length>1?a[1].v:0;return V('int',s.indexOf(chOrStr(a[0]),from));}
+      case 'rfind':return V('int',s.lastIndexOf(chOrStr(a[0])));
+      case 'push_back':o.v=s+String.fromCharCode(a[0].v);return V('void',0);
+      case 'pop_back':if(s.length)o.v=s.slice(0,-1);return V('void',0);
+      case 'clear':o.v='';return V('void',0);
+      case 'append':o.v=s+chOrStr(a[0]);return o;
+      case 'erase':{const pos=a.length?a[0].v:0;const len=a.length>1?a[1].v:s.length-pos;o.v=s.slice(0,pos)+s.slice(pos+len);return o;}
+      case 'insert':{const pos=a[0].v;o.v=s.slice(0,pos)+chOrStr(a[1])+s.slice(pos);return o;}
+      case 'compare':{const t=a[0].v;return V('int',s<t?-1:(s>t?1:0));}
+      case 'c_str':return V('string',s);
+    }
+    throw new CErr('CE',"'std::string' has no member named '"+n+"'",line);
+  }
+  // ---------- statements ----------
+  function declare(s,fr){
+    const scope=fr[fr.length-1];
+    for(const it of s.items){
+      let base=s.ty.base;
+      if(it.dims.length){
+        const init=it.init&&it.init.k==='list'?it.init.items.map(x=>ev(x,fr)):null;
+        const sizes=it.dims.map((d,i)=>{
+          if(d)return num(ev(d,fr),it.line);
+          if(init)return init.length;
+          if(it.init&&it.init.k==='str')return it.init.v.length+1;
+          throw new CErr('CE','array size missing in declaration of '+it.name,it.line);});
+        if(sizes.some(z=>z<0||z>5000000))throw RE('bad array size',it.line);
+        const mk=l=>{const arr=[];for(let i=0;i<sizes[l];i++)arr.push(l+1<sizes.length?mk(l+1):defVal(base));return {t:'arr',et:base,a:arr};};
+        const A=mk(0);
+        if(init){if(init.length>sizes[0])throw new CErr('CE','too many initializers for array '+it.name,it.line);init.forEach((v,i)=>{A.a[i]=coerce(base,v,it.line);});}
+        else if(it.init&&it.init.k==='str'){const str=it.init.v;for(let i=0;i<str.length;i++)A.a[i]=V('char',str.charCodeAt(i));}
+        scope.set(it.name,A);continue;
+      }
+      let cell;
+      if(it.ref){cell=lval(it.init,fr);}
+      else if(it.init){
+        const iv=it.init.k==='list'?ev(it.init.items[0],fr):ev(it.init,fr);
+        if(base==='auto')base=iv.t==='char'||iv.t==='bool'?iv.t:iv.t;
+        cell=coerce(base,iv,it.line);
+      }else if(it.ctor){
+        if(base==='string'){
+          if(it.ctor.length===0)cell=V('string','');
+          else if(it.ctor.length===2)cell=V('string',String.fromCharCode(ev(it.ctor[1],fr).v).repeat(Math.max(0,num(ev(it.ctor[0],fr)))));
+          else cell=coerce('string',ev(it.ctor[0],fr),it.line);
+        }else cell=it.ctor.length?coerce(base,ev(it.ctor[0],fr),it.line):defVal(base);
+      }else{
+        if(base==='void'||base==='auto')throw new CErr('CE',"variable or field '"+it.name+"' declared void",it.line);
+        cell=defVal(base);
+      }
+      scope.set(it.name,cell);
+    }
+  }
+  function execList(list,fr){
+    for(const s of list){const r=exec(s,fr);if(r)return r;}
+  }
+  function exec(s,fr){
+    tick(s.line);
+    switch(s.k){
+      case 'decl':declare(s,fr);return;
+      case 'expr':ev(s.e,fr);return;
+      case 'blk':{fr.push(new Map());try{return execList(s.body,fr);}finally{fr.pop();}}
+      case 'if':{
+        if(toBool(ev(s.c,fr),s.line)){fr.push(new Map());try{return exec(s.a,fr);}finally{fr.pop();}}
+        else if(s.b){fr.push(new Map());try{return exec(s.b,fr);}finally{fr.pop();}}
+        return;}
+      case 'while':
+        while(toBool(ev(s.c,fr),s.line)){
+          tick(s.line);fr.push(new Map());let r;try{r=exec(s.body,fr);}finally{fr.pop();}
+          if(r===BRK)break;if(r===CONT)continue;if(r)return r;}
+        return;
+      case 'do':
+        do{tick(s.line);fr.push(new Map());let r;try{r=exec(s.body,fr);}finally{fr.pop();}
+          if(r===BRK)break;if(r===CONT)continue;if(r)return r;}while(toBool(ev(s.c,fr),s.line));
+        return;
+      case 'for':{
+        fr.push(new Map());
+        try{
+          if(s.init)exec(s.init,fr);
+          while(!s.c||toBool(ev(s.c,fr),s.line)){
+            tick(s.line);fr.push(new Map());let r;try{r=exec(s.body,fr);}finally{fr.pop();}
+            if(r===BRK)break;
+            if(r&&r!==CONT)return r;
+            if(s.step)ev(s.step,fr);
+          }
+        }finally{fr.pop();}
+        return;}
+      case 'ret':return {s:'ret',v:s.e?ev(s.e,fr):null};
+      case 'brk':return BRK;
+      case 'cont':return CONT;
+    }
+    throw new CErr('CE','unsupported statement '+s.k,s.line);
+  }
+  // ---------- run ----------
+  try{
+    for(const g of prog.globals)declare(g,[globals]);
+    const m=fmap.get('main');
+    callUser(m,[],[globals],m.line);
+    return {status:'ok',output:getOut()};
+  }catch(e){
+    if(e&&e.exit)return {status:'ok',output:getOut()};
+    if(e instanceof CErr)return {status:e.kind,output:getOut(),message:e.message,line:e.line};
+    if(e instanceof RangeError)return {status:'RE',output:getOut(),message:'Stack overflow (infinite recursion?)',line:0};
+    throw e;
+  }
+};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+const DATA=[{"name":"ชุดที่ 1","problems":[{"id":"s1q1","title":"ค่าตั๋วสวนสัตว์","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> ที่กำหนด รับอายุ (จำนวนเต็ม) แล้วแสดงค่าตั๋ว<br>\n<b>Output:<\/b> <code>Price = ราคา<\/code> (ขึ้นบรรทัดใหม่ท้ายสุด)","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read age\"/]\nI --> D1{\"age <= 5 ?\"}\nD1 -->|Yes| P0[\"price = 0\"]\nD1 -->|No| D2{\"age <= 12 ?\"}\nD2 -->|Yes| P1[\"price = 50\"]\nD2 -->|No| D3{\"age >= 60 ?\"}\nD3 -->|Yes| P2[\"price = 60\"]\nD3 -->|No| P3[\"price = 100\"]\nP0 --> O\nP1 --> O\nP2 --> O\nP3 --> O[/\"print Price = price\"/]\nO --> E([\"End\"])","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int age, price;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"3\n","expected":"Price = 0\n"},{"input":"5\n","expected":"Price = 0\n"},{"input":"6\n","expected":"Price = 50\n"},{"input":"12\n","expected":"Price = 50\n"},{"input":"13\n","expected":"Price = 100\n"},{"input":"35\n","expected":"Price = 100\n"},{"input":"59\n","expected":"Price = 100\n"},{"input":"60\n","expected":"Price = 60\n"},{"input":"81\n","expected":"Price = 60\n"}],"samples":1},{"id":"s1q2","title":"ผลบวกของหลัก","kind":"fix","tags":["while"],"body":"รับจำนวนเต็มบวก <code>n<\/code> แล้วแสดงผลบวกของทุกหลักในตัวเลข<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> <code>Sum of digits = ผลบวก<\/code>","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, sum = 0\n    cin >> n;\n    while (n > 0) {\n        sum = sum + n / 10;\n        n = n % 10;\n    }\n    cout << \"Sum of digits = \" << sum << endl;\n    return 0;\n}\n","tests":[{"input":"123\n","expected":"Sum of digits = 6\n"},{"input":"7\n","expected":"Sum of digits = 7\n"},{"input":"1000\n","expected":"Sum of digits = 1\n"},{"input":"98765\n","expected":"Sum of digits = 35\n"},{"input":"2025\n","expected":"Sum of digits = 9\n"},{"input":"10\n","expected":"Sum of digits = 1\n"}],"samples":1},{"id":"s1q3","title":"ระยะห่างระหว่างสองจุด","kind":"fill","tags":["cmath","function"],"body":"เติมโค้ดในช่อง <code>_____<\/code> ให้ฟังก์ชัน <code>distance<\/code> คืนระยะห่างระหว่างจุด (x1,y1) และ (x2,y2) (ใช้ฟังก์ชันจาก &lt;cmath&gt;)<br>\n<b>Input:<\/b> x1 y1 x2 y2 (จำนวนจริง) &nbsp; <b>Output:<\/b> <code>Distance = ค่า<\/code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble distance(double x1, double y1, double x2, double y2) {\n    double dx = x2 - x1;\n    double dy = y2 - y1;\n    return _____(_____ + _____);\n}\n\nint main() {\n    double a, b, c, d;\n    cin >> a >> b >> c >> d;\n    cout << \"Distance = \" << distance(a, b, c, d) << endl;\n    return 0;\n}\n","tests":[{"input":"0 0 3 4\n","expected":"Distance = 5\n"},{"input":"1 1 1 1\n","expected":"Distance = 0\n"},{"input":"-2 -3 4 5\n","expected":"Distance = 10\n"},{"input":"1.5 2.5 -3.5 0.5\n","expected":"Distance = 5.38516\n"},{"input":"10 0 0 10\n","expected":"Distance = 14.1421\n"}],"samples":1},{"id":"s1q4","title":"นับสระและตัวพิมพ์ใหญ่","kind":"fill","tags":["string","while"],"body":"รับข้อความ 1 บรรทัด (อาจมีเว้นวรรค) แล้วนับจำนวน<b>สระภาษาอังกฤษ<\/b> (a e i o u ทั้งตัวพิมพ์เล็กและใหญ่) และจำนวน<b>ตัวพิมพ์ใหญ่<\/b><br>\nเติมโค้ดในช่อง <code>_____<\/code><br>\n<b>Output:<\/b> บรรทัดแรก <code>Vowels = x<\/code> บรรทัดสอง <code>Uppercase = y<\/code>","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string text;\n    getline(cin, text);\n    int vowels = 0, upper = 0;\n    int i = 0;\n    while (i < text._____()) {\n        char c = text[i];\n        char lc = tolower(c);\n        if (lc == 'a' || lc == 'e' || lc == 'i' || _____ || lc == 'u') {\n            vowels++;\n        }\n        if (c >= 'A' && c <= _____) {\n            upper++;\n        }\n        i++;\n    }\n    cout << \"Vowels = \" << vowels << endl;\n    cout << \"Uppercase = \" << upper << endl;\n    return 0;\n}\n","tests":[{"input":"Hello World\n","expected":"Vowels = 3\nUppercase = 2\n"},{"input":"AEIOU aeiou\n","expected":"Vowels = 10\nUppercase = 5\n"},{"input":"rhythm\n","expected":"Vowels = 0\nUppercase = 0\n"},{"input":"C++ Programming Is FUN\n","expected":"Vowels = 5\nUppercase = 6\n"},{"input":"Chiang Mai University\n","expected":"Vowels = 8\nUppercase = 3\n"},{"input":"xyz\n","expected":"Vowels = 0\nUppercase = 0\n"}],"samples":1},{"id":"s1q5","title":"Collatz: จำนวนก้าวและค่าสูงสุด","kind":"flow","tags":["while","if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับจำนวนเต็มบวก <code>n<\/code> แล้วทำซ้ำจน n เป็น 1<br>\nถ้า n เป็นเลขคู่ ให้ n = n / 2 ถ้าเป็นเลขคี่ให้ n = 3n + 1 นับจำนวนก้าวที่ทำ และจำค่าสูงสุดที่ n เคยเป็น (รวมค่าเริ่มต้น)<br>\n<b>Output:<\/b> บรรทัดแรก <code>Steps = ก้าว<\/code> บรรทัดสอง <code>Max = ค่าสูงสุด<\/code>","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read n\"/]\nI --> A[\"steps = 0 , maxv = n\"]\nA --> W{\"n != 1 ?\"}\nW -->|No| O[/\"print Steps = steps<br/>print Max = maxv\"/]\nW -->|Yes| E{\"n is even ?\"}\nE -->|Yes| H[\"n = n / 2\"]\nE -->|No| T[\"n = 3 * n + 1\"]\nH --> C[\"steps = steps + 1\"]\nT --> C\nC --> M{\"n > maxv ?\"}\nM -->|Yes| U[\"maxv = n\"]\nM -->|No| W\nU --> W\nO --> X([\"End\"])","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, steps, maxv;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"1\n","expected":"Steps = 0\nMax = 1\n"},{"input":"6\n","expected":"Steps = 8\nMax = 16\n"},{"input":"7\n","expected":"Steps = 16\nMax = 52\n"},{"input":"27\n","expected":"Steps = 111\nMax = 9232\n"},{"input":"16\n","expected":"Steps = 4\nMax = 16\n"},{"input":"97\n","expected":"Steps = 118\nMax = 9232\n"},{"input":"3\n","expected":"Steps = 7\nMax = 16\n"}],"samples":1}]},{"name":"ชุดที่ 2","problems":[{"id":"s2q1","title":"ปีอธิกสุรทิน","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับปี ค.ศ. (จำนวนเต็ม) แล้วบอกว่าเป็นปีอธิกสุรทินหรือไม่<br>\n<b>Output:<\/b> <code>Leap year<\/code> หรือ <code>Not leap year<\/code>","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read year\"/]\nI --> D1{\"year % 400 == 0 ?\"}\nD1 -->|Yes| L[/\"print Leap year\"/]\nD1 -->|No| D2{\"year % 100 == 0 ?\"}\nD2 -->|Yes| N[/\"print Not leap year\"/]\nD2 -->|No| D3{\"year % 4 == 0 ?\"}\nD3 -->|Yes| L\nD3 -->|No| N\nL --> E([\"End\"])\nN --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int year;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"2000\n","expected":"Leap year\n"},{"input":"1900\n","expected":"Not leap year\n"},{"input":"2024\n","expected":"Leap year\n"},{"input":"2023\n","expected":"Not leap year\n"},{"input":"2100\n","expected":"Not leap year\n"},{"input":"1996\n","expected":"Leap year\n"},{"input":"2025\n","expected":"Not leap year\n"}],"samples":1},{"id":"s2q2","title":"แฟกทอเรียล","kind":"fix","tags":["while"],"body":"รับจำนวนเต็ม <code>n<\/code> (0 ≤ n ≤ 10) แล้วแสดงค่า n! (0! = 1)<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> <code>n! = ผลลัพธ์<\/code> เช่น <code>5! = 120<\/code>","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, fact = 0;\n    cin >> n;\n    int i = 1;\n    while (i < n) {\n        fact = fact * i;\n        i++\n    }\n    cout << n << \"! = \" << fact << endl;\n    return 0;\n}\n","tests":[{"input":"5\n","expected":"5! = 120\n"},{"input":"0\n","expected":"0! = 1\n"},{"input":"1\n","expected":"1! = 1\n"},{"input":"10\n","expected":"10! = 3628800\n"},{"input":"7\n","expected":"7! = 5040\n"},{"input":"3\n","expected":"3! = 6\n"}],"samples":1},{"id":"s2q3","title":"ความสูงของบันได","kind":"fill","tags":["cmath","function"],"body":"บันไดยาว <code>L<\/code> เมตร พาดกับกำแพงทำมุม <code>deg<\/code> องศากับพื้น จงหาความสูงที่บันไดแตะกำแพง (h = L × sin θ)<br>\nเติมโค้ดในช่อง <code>_____<\/code> (ฟังก์ชัน sin ใช้หน่วยเรเดียน ค่า π ใช้ <code>M_PI<\/code>)<br>\n<b>Input:<\/b> L deg &nbsp; <b>Output:<\/b> <code>Height = ค่า<\/code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble toRadians(double deg) {\n    return deg * _____ / 180.0;\n}\n\ndouble ladderHeight(double length, double deg) {\n    return length * _____(toRadians(_____));\n}\n\nint main() {\n    double L, deg;\n    cin >> L >> deg;\n    cout << \"Height = \" << ladderHeight(L, deg) << endl;\n    return 0;\n}\n","tests":[{"input":"5 30\n","expected":"Height = 2.5\n"},{"input":"10 90\n","expected":"Height = 10\n"},{"input":"4.5 60\n","expected":"Height = 3.89711\n"},{"input":"8 45\n","expected":"Height = 5.65685\n"},{"input":"6 0\n","expected":"Height = 0\n"},{"input":"3 75\n","expected":"Height = 2.89778\n"}],"samples":1},{"id":"s2q4","title":"ตรวจคำที่อ่านเหมือนกันทั้งหน้าหลัง","kind":"fix","tags":["string","function"],"body":"รับคำ 1 คำ (ไม่มีเว้นวรรค) แล้วตรวจว่าเป็น palindrome หรือไม่ (ตัวพิมพ์เล็ก/ใหญ่ถือว่าต่างกัน)<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> <code>Yes<\/code> หรือ <code>No<\/code>","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nbool isPalindrome(string s) {\n    int left = 0;\n    int right = s.length();\n    while (left < right) {\n        if (s[left] != s[right]) {\n            return false;\n        }\n        left++;\n        right--;\n    }\n    return true;\n}\n\nint main() {\n    string word;\n    cin >> word;\n    if (isPalindrome(word) {\n        cout << \"Yes\" << endl;\n    } else {\n        cout << \"No\" << endl;\n    }\n    return 0;\n}\n","tests":[{"input":"level\n","expected":"Yes\n"},{"input":"hello\n","expected":"No\n"},{"input":"a\n","expected":"Yes\n"},{"input":"abba\n","expected":"Yes\n"},{"input":"Racecar\n","expected":"No\n"},{"input":"madam\n","expected":"Yes\n"},{"input":"ab\n","expected":"No\n"}],"samples":1},{"id":"s2q5","title":"ห.ร.ม. และ ค.ร.น.","kind":"flow","tags":["while","function"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับจำนวนเต็มบวก 2 ตัว x และ y หา ห.ร.ม. (GCD) ด้วยวิธีของยูคลิด แล้วหา ค.ร.น. (LCM = x × y ÷ GCD)<br>\nถ้า GCD เท่ากับ 1 ให้พิมพ์บรรทัดที่สามว่า <code>Coprime<\/code><br>\n<b>Output:<\/b> <code>GCD = ค่า<\/code> / <code>LCM = ค่า<\/code> (และ <code>Coprime<\/code> ถ้าเข้าเงื่อนไข) &nbsp; (ค่าไม่เกินช่วงของ int)","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read x , y\"/]\nI --> A[\"a = x , b = y\"]\nA --> W{\"b != 0 ?\"}\nW -->|Yes| R[\"r = a % b\"]\nR --> M[\"a = b\"]\nM --> N[\"b = r\"]\nN --> W\nW -->|No| G[\"gcd = a\"]\nG --> L[\"lcm = x * y / gcd\"]\nL --> O[/\"print GCD = gcd<br/>print LCM = lcm\"/]\nO --> C{\"gcd == 1 ?\"}\nC -->|Yes| P[/\"print Coprime\"/]\nC -->|No| E([\"End\"])\nP --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int x, y, a, b, r, gcd, lcm;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"12 8\n","expected":"GCD = 4\nLCM = 24\n"},{"input":"240 750\n","expected":"GCD = 30\nLCM = 6000\n"},{"input":"7 13\n","expected":"GCD = 1\nLCM = 91\nCoprime\n"},{"input":"100 100\n","expected":"GCD = 100\nLCM = 100\n"},{"input":"1 99\n","expected":"GCD = 1\nLCM = 99\nCoprime\n"},{"input":"36 60\n","expected":"GCD = 12\nLCM = 180\n"},{"input":"17 51\n","expected":"GCD = 17\nLCM = 51\n"},{"input":"21 6\n","expected":"GCD = 3\nLCM = 42\n"}],"samples":1}]},{"name":"ชุดที่ 3","problems":[{"id":"s3q1","title":"ค่าไฟฟ้าแบบขั้นบันได","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับจำนวนหน่วยไฟฟ้า (จำนวนเต็ม) แล้วคำนวณค่าไฟ<br>\n<b>Output:<\/b> <code>Bill = จำนวนเงิน<\/code>","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read units\"/]\nI --> D{\"units <= 100 ?\"}\nD -->|Yes| A[\"bill = units * 3\"]\nD -->|No| B[\"bill = 100 * 3 + (units - 100) * 5\"]\nA --> O[/\"print Bill = bill\"/]\nB --> O\nO --> E([\"End\"])","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int units, bill;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"50\n","expected":"Bill = 150\n"},{"input":"100\n","expected":"Bill = 300\n"},{"input":"101\n","expected":"Bill = 305\n"},{"input":"250\n","expected":"Bill = 1050\n"},{"input":"0\n","expected":"Bill = 0\n"},{"input":"1000\n","expected":"Bill = 4800\n"}],"samples":1},{"id":"s3q2","title":"ผลรวมจำนวนที่หาร 3 หรือ 5 ลงตัว","kind":"fix","tags":["while","if-else"],"body":"รับจำนวนเต็มบวก <code>N<\/code> แล้วหาผลรวมของจำนวนตั้งแต่ 1 ถึง N ที่ <b>หาร 3 ลงตัว หรือ หาร 5 ลงตัว<\/b><br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> <code>Sum = ผลรวม<\/code>","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int N, sum = 0;\n    cin >> N;\n    int i = 1;\n    while (i <= N) {\n        if (i % 3 = 0 && i % 5 == 0) {\n            sum = sum + i;\n        }\n    }\n    cout << \"Sum = \" << sum << endl;\n    return 0;\n}\n","tests":[{"input":"10\n","expected":"Sum = 33\n"},{"input":"1\n","expected":"Sum = 0\n"},{"input":"15\n","expected":"Sum = 60\n"},{"input":"100\n","expected":"Sum = 2418\n"},{"input":"999\n","expected":"Sum = 233168\n"},{"input":"4\n","expected":"Sum = 3\n"}],"samples":1},{"id":"s3q3","title":"จำนวนรถบัสที่ต้องใช้","kind":"fill","tags":["cmath","function"],"body":"มีนักเรียน <code>p<\/code> คน รถบัสแต่ละคันนั่งได้ <code>c<\/code> คน ต้องใช้รถอย่างน้อยกี่คัน (ปัดขึ้น) และค่าเช่าคันละ 1500 บาท<br>\nเติมโค้ดในช่อง <code>_____<\/code> ระวังการหารจำนวนเต็ม<br>\n<b>Input:<\/b> p c &nbsp; <b>Output:<\/b> <code>Buses = จำนวนคัน<\/code> และบรรทัดถัดไป <code>Cost = ค่าเช่ารวม<\/code>","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint busesNeeded(int p, int c) {\n    return _____( (_____) p / c );\n}\n\nint main() {\n    int p, c;\n    cin >> p >> c;\n    int b = busesNeeded(p, c);\n    cout << \"Buses = \" << b << endl;\n    cout << \"Cost = \" << _____ * 1500 << endl;\n    return 0;\n}\n","tests":[{"input":"100 40\n","expected":"Buses = 3\nCost = 4500\n"},{"input":"80 40\n","expected":"Buses = 2\nCost = 3000\n"},{"input":"1 50\n","expected":"Buses = 1\nCost = 1500\n"},{"input":"121 30\n","expected":"Buses = 5\nCost = 7500\n"},{"input":"45 45\n","expected":"Buses = 1\nCost = 1500\n"},{"input":"46 45\n","expected":"Buses = 2\nCost = 3000\n"}],"samples":1},{"id":"s3q4","title":"รหัสเลื่อนตัวอักษร (Caesar)","kind":"fill","tags":["string","while"],"body":"รับ <code>k<\/code> (เลื่อนไปข้างหน้า k ตำแหน่ง) แล้วรับข้อความ 1 บรรทัด เข้ารหัสเฉพาะ<b>ตัวพิมพ์เล็ก a-z<\/b> โดยเลื่อนวนกลับจาก z ไป a ได้ ตัวอักษรอื่นคงเดิม<br>\nเติมโค้ดในช่อง <code>_____<\/code><br>\n<b>Input:<\/b> บรรทัดแรกคือ k บรรทัดสองคือข้อความ &nbsp; <b>Output:<\/b> ข้อความที่เข้ารหัสแล้ว","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int k;\n    string text;\n    cin >> k;\n    cin.ignore();\n    getline(cin, text);\n    int i = 0;\n    while (i < text.length()) {\n        if (text[i] >= 'a' && text[i] <= 'z') {\n            text[i] = 'a' + (text[i] - _____ + k) % _____;\n        }\n        _____;\n    }\n    cout << text << endl;\n    return 0;\n}\n","tests":[{"input":"3\nhello world\n","expected":"khoor zruog\n"},{"input":"1\nxyz abc\n","expected":"yza bcd\n"},{"input":"13\nHello, World!\n","expected":"Hryyb, Wbeyq!\n"},{"input":"0\nsame text\n","expected":"same text\n"},{"input":"25\nattack at dawn\n","expected":"zsszbj zs czvm\n"},{"input":"5\nCPE102 is fun\n","expected":"CPE102 nx kzs\n"}],"samples":1},{"id":"s3q5","title":"สถิติจากข้อมูลที่รับเข้ามา","kind":"flow","tags":["while","if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับจำนวนเต็มไปเรื่อยๆ จนกว่าจะพบ <code>0<\/code> (0 ไม่นับเป็นข้อมูล) แล้วแสดงสถิติ<br>\nถ้าไม่มีข้อมูลเลยให้พิมพ์ <code>No data<\/code> มิฉะนั้นพิมพ์ 4 บรรทัด: <code>Count = ..<\/code>, <code>Max = ..<\/code>, <code>Min = ..<\/code>, <code>Average = ..<\/code> (ค่าเฉลี่ยแสดงด้วย cout ปกติ)","flow":"flowchart TD\nS([\"Start\"]) --> A[\"count = 0 , sum = 0\"]\nA --> R[/\"read x\"/]\nR --> Z{\"x == 0 ?\"}\nZ -->|No| F{\"count == 0 ?\"}\nF -->|Yes| I[\"maxv = x , minv = x\"]\nF -->|No| G{\"x > maxv ?\"}\nG -->|Yes| GM[\"maxv = x\"]\nG -->|No| H{\"x < minv ?\"}\nGM --> H\nH -->|Yes| HM[\"minv = x\"]\nH -->|No| U\nHM --> U\nI --> U[\"count = count + 1<br/>sum = sum + x\"]\nU --> R\nZ -->|Yes| C{\"count == 0 ?\"}\nC -->|Yes| N[/\"print No data\"/]\nC -->|No| P[/\"print Count, Max, Min<br/>Average = sum / count\"/]\nN --> E([\"End\"])\nP --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int x, count, sum, maxv, minv;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"0\n","expected":"No data\n"},{"input":"5 3 8 1 9 0\n","expected":"Count = 5\nMax = 9\nMin = 1\nAverage = 5.2\n"},{"input":"-4 -9 -1 0\n","expected":"Count = 3\nMax = -1\nMin = -9\nAverage = -4.66667\n"},{"input":"7 0\n","expected":"Count = 1\nMax = 7\nMin = 7\nAverage = 7\n"},{"input":"10 20 30 40 0\n","expected":"Count = 4\nMax = 40\nMin = 10\nAverage = 25\n"},{"input":"3 3 3 0 99\n","expected":"Count = 3\nMax = 3\nMin = 3\nAverage = 3\n"},{"input":"100 -100 50 0\n","expected":"Count = 3\nMax = 100\nMin = -100\nAverage = 16.6667\n"}],"samples":1}]},{"name":"ชุดที่ 4","problems":[{"id":"s4q1","title":"บวก ลบ ศูนย์ และคู่ คี่","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับจำนวนเต็ม n แล้วจำแนกประเภท<br>\n<b>Output:<\/b> หนึ่งในข้อความ <code>Zero<\/code>, <code>Positive Even<\/code>, <code>Positive Odd<\/code>, <code>Negative Even<\/code>, <code>Negative Odd<\/code>","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read n\"/]\nI --> Z{\"n == 0 ?\"}\nZ -->|Yes| PZ[/\"print Zero\"/]\nZ -->|No| P{\"n > 0 ?\"}\nP -->|Yes| PE{\"n % 2 == 0 ?\"}\nPE -->|Yes| A[/\"print Positive Even\"/]\nPE -->|No| B[/\"print Positive Odd\"/]\nP -->|No| NE{\"n % 2 == 0 ?\"}\nNE -->|Yes| C[/\"print Negative Even\"/]\nNE -->|No| D[/\"print Negative Odd\"/]\nPZ --> E([\"End\"])\nA --> E\nB --> E\nC --> E\nD --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"0\n","expected":"Zero\n"},{"input":"8\n","expected":"Positive Even\n"},{"input":"7\n","expected":"Positive Odd\n"},{"input":"-4\n","expected":"Negative Even\n"},{"input":"-9\n","expected":"Negative Odd\n"},{"input":"1\n","expected":"Positive Odd\n"},{"input":"-1\n","expected":"Negative Odd\n"}],"samples":1},{"id":"s4q2","title":"อนุกรมฟีโบนัชชี","kind":"fix","tags":["while"],"body":"รับจำนวนเต็ม <code>N<\/code> (N ≥ 1) แล้วแสดงเลขฟีโบนัชชี N ตัวแรก (1 1 2 3 5 ...) คั่นด้วยเว้นวรรค จบด้วยขึ้นบรรทัดใหม่ (ไม่ต้องมีเว้นวรรคท้ายบรรทัด)<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    int a = 1, b = 1;\n    int count = 1;\n    while (count <= N) {\n        cout << a;\n        if (count < N) cout << \" \";\n        int next = a + b;\n        a = b;\n        b = next\n        count++;\n    }\n    cout << endl;\n    return 0;\n}\n","tests":[{"input":"1\n","expected":"1\n"},{"input":"2\n","expected":"1 1\n"},{"input":"5\n","expected":"1 1 2 3 5\n"},{"input":"10\n","expected":"1 1 2 3 5 8 13 21 34 55\n"},{"input":"3\n","expected":"1 1 2\n"},{"input":"15\n","expected":"1 1 2 3 5 8 13 21 34 55 89 144 233 377 610\n"}],"samples":1},{"id":"s4q3","title":"รากของสมการกำลังสอง","kind":"fill","tags":["cmath","function","if-else"],"body":"หารากของสมการ <code>ax² + bx + c = 0<\/code> เมื่อ a ≠ 0 โดยหาค่า discriminant D = b² − 4ac<br>\nถ้า D &lt; 0 พิมพ์ <code>No real roots<\/code> ถ้า D ≥ 0 พิมพ์ <code>x1 = ค่า<\/code> (รากที่มากกว่า) และ <code>x2 = ค่า<\/code> (รากที่น้อยกว่า) (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)<br>\nเติมโค้ดในช่อง <code>_____<\/code> &nbsp; <b>Input:<\/b> a b c","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble discriminant(double a, double b, double c) {\n    return _____(b, 2) - 4 * a * c;\n}\n\nint main() {\n    double a, b, c;\n    cin >> a >> b >> c;\n    double D = discriminant(a, b, c);\n    if (D < _____) {\n        cout << \"No real roots\" << endl;\n    } else {\n        double x1 = (-b + _____(D)) / (2 * a);\n        double x2 = (-b - sqrt(D)) / (2 * a);\n        cout << \"x1 = \" << max(x1, x2) << endl;\n        cout << \"x2 = \" << min(x1, x2) << endl;\n    }\n    return 0;\n}\n","tests":[{"input":"1 -3 2\n","expected":"x1 = 2\nx2 = 1\n"},{"input":"1 2 1\n","expected":"x1 = -1\nx2 = -1\n"},{"input":"1 0 1\n","expected":"No real roots\n"},{"input":"2 4 -6\n","expected":"x1 = 1\nx2 = -3\n"},{"input":"-1 0 4\n","expected":"x1 = 2\nx2 = -2\n"},{"input":"1 1 -1\n","expected":"x1 = 0.618034\nx2 = -1.61803\n"}],"samples":1},{"id":"s4q4","title":"นับจำนวนคำและคำที่ยาวที่สุด","kind":"fill","tags":["string","while"],"body":"รับประโยค 1 บรรทัด (คำคั่นด้วยเว้นวรรค 1 ช่องเสมอ ไม่มีเว้นวรรคหัวท้าย และมีอย่างน้อย 1 คำ) นับจำนวนคำ และหาความยาวของคำที่ยาวที่สุด<br>\nเติมโค้ดในช่อง <code>_____<\/code><br>\n<b>Output:<\/b> <code>Words = จำนวนคำ<\/code> และ <code>Longest = ความยาว<\/code>","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string line;\n    getline(cin, line);\n    int words = 1;\n    int current = 0;\n    int longest = 0;\n    int i = 0;\n    while (i < line.length()) {\n        if (line[i] == _____) {\n            words++;\n            current = 0;\n        } else {\n            current++;\n            if (current > longest) {\n                longest = _____;\n            }\n        }\n        _____;\n    }\n    cout << \"Words = \" << words << endl;\n    cout << \"Longest = \" << longest << endl;\n    return 0;\n}\n","tests":[{"input":"Hello\n","expected":"Words = 1\nLongest = 5\n"},{"input":"I love C plus plus\n","expected":"Words = 5\nLongest = 4\n"},{"input":"programming is fun\n","expected":"Words = 3\nLongest = 11\n"},{"input":"a bb ccc dddd\n","expected":"Words = 4\nLongest = 4\n"},{"input":"Chiang Mai University Engineering\n","expected":"Words = 4\nLongest = 11\n"}],"samples":1},{"id":"s4q5","title":"นับจำนวนเฉพาะ","kind":"flow","tags":["function","while","if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> ทั้งสองส่วน: ฟังก์ชัน <code>isPrime(n)<\/code> และส่วน <code>main<\/code> รับ N (N ≥ 2) แล้วนับจำนวนเฉพาะตั้งแต่ 2 ถึง N และหาจำนวนเฉพาะตัวที่มากที่สุดที่ไม่เกิน N<br>\n<b>Output:<\/b> <code>Count = จำนวน<\/code> และ <code>Largest = ค่า<\/code>","flow":"flowchart TD\nsubgraph F[\"function isPrime(n) returns bool\"]\nFS([\"Start\"]) --> F1{\"n < 2 ?\"}\nF1 -->|Yes| FF([\"return false\"])\nF1 -->|No| F2[\"d = 2\"]\nF2 --> F3{\"d * d <= n ?\"}\nF3 -->|Yes| F4{\"n % d == 0 ?\"}\nF4 -->|Yes| FF\nF4 -->|No| F5[\"d = d + 1\"]\nF5 --> F3\nF3 -->|No| FT([\"return true\"])\nend\nsubgraph M[\"main\"]\nS([\"Start\"]) --> I[/\"read N\"/]\nI --> A[\"count = 0 , largest = 0 , i = 2\"]\nA --> W{\"i <= N ?\"}\nW -->|Yes| P{\"isPrime(i) ?\"}\nP -->|Yes| U[\"count = count + 1<br/>largest = i\"]\nP -->|No| N[\"i = i + 1\"]\nU --> N\nN --> W\nW -->|No| O[/\"print Count = count<br/>print Largest = largest\"/]\nO --> E([\"End\"])\nend","starter":"#include <iostream>\nusing namespace std;\n\n// เขียนฟังก์ชัน isPrime ตาม flowchart\n\n\nint main() {\n    int N, count, largest, i;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"2\n","expected":"Count = 1\nLargest = 2\n"},{"input":"10\n","expected":"Count = 4\nLargest = 7\n"},{"input":"30\n","expected":"Count = 10\nLargest = 29\n"},{"input":"100\n","expected":"Count = 25\nLargest = 97\n"},{"input":"97\n","expected":"Count = 25\nLargest = 97\n"},{"input":"98\n","expected":"Count = 25\nLargest = 97\n"},{"input":"1000\n","expected":"Count = 168\nLargest = 997\n"}],"samples":1}]},{"name":"ชุดที่ 5","problems":[{"id":"s5q1","title":"ดัชนีมวลกาย (BMI)","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับน้ำหนัก w (กก.) และส่วนสูง h (เมตร) เป็นจำนวนจริง คำนวณ BMI = w / (h × h) แล้วบอกกลุ่ม<br>\n<b>Output:<\/b> <code>BMI = ค่า<\/code> (แสดงด้วย cout ปกติ) และบรรทัดถัดไปเป็นกลุ่ม <code>Underweight<\/code> / <code>Normal<\/code> / <code>Overweight<\/code> / <code>Obese<\/code>","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read w , h\"/]\nI --> C[\"bmi = w / (h * h)\"]\nC --> P[/\"print BMI = bmi\"/]\nP --> D1{\"bmi < 18.5 ?\"}\nD1 -->|Yes| A[/\"print Underweight\"/]\nD1 -->|No| D2{\"bmi < 25 ?\"}\nD2 -->|Yes| B[/\"print Normal\"/]\nD2 -->|No| D3{\"bmi < 30 ?\"}\nD3 -->|Yes| C2[/\"print Overweight\"/]\nD3 -->|No| D[/\"print Obese\"/]\nA --> E([\"End\"])\nB --> E\nC2 --> E\nD --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double w, h, bmi;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"50 1.75\n","expected":"BMI = 16.3265\nUnderweight\n"},{"input":"70 1.75\n","expected":"BMI = 22.8571\nNormal\n"},{"input":"85 1.75\n","expected":"BMI = 27.7551\nOverweight\n"},{"input":"100 1.70\n","expected":"BMI = 34.6021\nObese\n"},{"input":"45 1.60\n","expected":"BMI = 17.5781\nUnderweight\n"},{"input":"60 1.60\n","expected":"BMI = 23.4375\nNormal\n"},{"input":"72 1.6\n","expected":"BMI = 28.125\nOverweight\n"}],"samples":1},{"id":"s5q2","title":"กลับหลักของตัวเลข","kind":"fix","tags":["while"],"body":"รับจำนวนเต็มบวก <code>n<\/code> แล้วแสดงตัวเลขที่ได้จากการกลับลำดับหลัก (เช่น 1200 กลับเป็น 21 เพราะเป็นจำนวนเต็ม)<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> <code>Reversed = ค่า<\/code>","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, rev;\n    cin >> n;\n    while (n > 0) {\n        int digit = n % 10;\n        rev = rev + digit;\n        n = n / 10;\n    }\n    cout << \"Reversed = \" << rev << endl\n    return 0;\n}\n","tests":[{"input":"123\n","expected":"Reversed = 321\n"},{"input":"1200\n","expected":"Reversed = 21\n"},{"input":"7\n","expected":"Reversed = 7\n"},{"input":"9081\n","expected":"Reversed = 1809\n"},{"input":"100\n","expected":"Reversed = 1\n"},{"input":"54321\n","expected":"Reversed = 12345\n"}],"samples":1},{"id":"s5q3","title":"ค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐาน","kind":"fill","tags":["cmath","function"],"body":"รับจำนวนจริง 3 จำนวน หาค่าเฉลี่ย (mean) และส่วนเบี่ยงเบนมาตรฐานของประชากร σ = √( ((a−m)² + (b−m)² + (c−m)²) / 3 )<br>\nเติมโค้ดในช่อง <code>_____<\/code><br>\n<b>Output:<\/b> <code>Mean = ค่า<\/code> และ <code>SD = ค่า<\/code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble mean(double a, double b, double c) {\n    return (a + b + c) / _____;\n}\n\ndouble stddev(double a, double b, double c) {\n    double m = mean(a, b, c);\n    double sum = pow(a - m, 2) + pow(b - m, 2) + _____(c - m, 2);\n    return _____(sum / 3);\n}\n\nint main() {\n    double a, b, c;\n    cin >> a >> b >> c;\n    cout << \"Mean = \" << mean(a, b, c) << endl;\n    cout << \"SD = \" << stddev(a, b, c) << endl;\n    return 0;\n}\n","tests":[{"input":"1 2 3\n","expected":"Mean = 2\nSD = 0.816497\n"},{"input":"5 5 5\n","expected":"Mean = 5\nSD = 0\n"},{"input":"10 20 30\n","expected":"Mean = 20\nSD = 8.16497\n"},{"input":"2.5 3.5 9\n","expected":"Mean = 5\nSD = 2.85774\n"},{"input":"-1 0 1\n","expected":"Mean = 0\nSD = 0.816497\n"},{"input":"70 85 92\n","expected":"Mean = 82.3333\nSD = 9.17727\n"}],"samples":1},{"id":"s5q4","title":"สลับตัวพิมพ์เล็ก/ใหญ่","kind":"fix","tags":["string","while"],"body":"รับข้อความ 1 บรรทัด แล้วสลับตัวพิมพ์เล็ก↔ใหญ่ของตัวอักษรภาษาอังกฤษ (ตัวอื่นคงเดิม) และนับจำนวนตัวอักษรที่ถูกสลับ<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Output:<\/b> บรรทัดแรกเป็นข้อความที่สลับแล้ว บรรทัดสอง <code>Changed = จำนวน<\/code>","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    int changed = 0;\n    for (int i = 0; i < s.length(); i++) {\n        if (s[i] >= 'a' && s[i] <= 'z') {\n            s[i] = s[i] - 32;\n        }\n        else if (s[i] >= 'A' && s[i] <= 'Z') {\n            s[i] = s[i] + 32;\n            changed++;\n        }\n    }\n    cout << s << endl;\n    cout << \"Changed = \" << changed << endl\n    return 0;\n}\n","tests":[{"input":"Hello World\n","expected":"hELLO wORLD\nChanged = 10\n"},{"input":"abc DEF 123\n","expected":"ABC def 123\nChanged = 6\n"},{"input":"12345\n","expected":"12345\nChanged = 0\n"},{"input":"C++ Is Great!\n","expected":"c++ iS gREAT!\nChanged = 8\n"},{"input":"cPe102\n","expected":"CpE102\nChanged = 3\n"}],"samples":1},{"id":"s5q5","title":"ตู้ ATM จำลอง","kind":"flow","tags":["while","if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> จำลองตู้ ATM รหัสผ่านที่ถูกต้องคือ <code>1234<\/code> ผู้ใช้กรอกผิดได้สูงสุด 3 ครั้ง<br>\nInput: รหัสผ่านที่กรอก (ทีละครั้งจนกว่าจะถูกหรือครบ 3 ครั้ง) ต่อด้วยยอดเงินเริ่มต้น แล้วตามด้วยจำนวนเงินที่ถอนไปเรื่อยๆ จนพบ <code>0<\/code><br>\nOutput ตามที่ flowchart ระบุ (<code>Wrong PIN<\/code>, <code>Card locked<\/code>, <code>Insufficient funds<\/code>, <code>Balance = ..<\/code>)","flow":"flowchart TD\nS([\"Start\"]) --> A[\"tries = 0 , ok = 0\"]\nA --> L{\"tries < 3 and ok == 0 ?\"}\nL -->|Yes| R[/\"read pin\"/]\nR --> C{\"pin == 1234 ?\"}\nC -->|Yes| K[\"ok = 1\"]\nC -->|No| W[/\"print Wrong PIN\"/]\nW --> T[\"tries = tries + 1\"]\nK --> L\nT --> L\nL -->|No| Q{\"ok == 1 ?\"}\nQ -->|No| LK[/\"print Card locked\"/]\nQ -->|Yes| B[/\"read balance\"/]\nB --> RW[/\"read amount\"/]\nRW --> Z{\"amount == 0 ?\"}\nZ -->|Yes| E([\"End\"])\nZ -->|No| F{\"amount > balance ?\"}\nF -->|Yes| IN[/\"print Insufficient funds\"/]\nF -->|No| SB[\"balance = balance - amount\"]\nSB --> PB[/\"print Balance = balance\"/]\nIN --> RW\nPB --> RW\nLK --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int tries, ok, pin, balance, amount;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"1234\n1000\n200\n300\n0\n","expected":"Balance = 800\nBalance = 500\n"},{"input":"1111\n2222\n3333\n","expected":"Wrong PIN\nWrong PIN\nWrong PIN\nCard locked\n"},{"input":"1111\n1234\n500\n600\n500\n0\n","expected":"Wrong PIN\nInsufficient funds\nBalance = 0\n"},{"input":"0000\n1111\n1234\n100\n0\n","expected":"Wrong PIN\nWrong PIN\n"},{"input":"1234\n50\n0\n","expected":""},{"input":"1234\n300\n100\n100\n100\n100\n0\n","expected":"Balance = 200\nBalance = 100\nBalance = 0\nInsufficient funds\n"}],"samples":1}]},{"name":"ชุดที่ 6","problems":[{"id":"s6q1","title":"ส่วนลดตามยอดซื้อ","kind":"flow","tags":["if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> รับยอดซื้อ (จำนวนจริง) แล้วคำนวณราคาสุทธิหลังหักส่วนลด<br>\n<b>Output:<\/b> <code>Net = ราคาสุทธิ<\/code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)","flow":"flowchart TD\nS([\"Start\"]) --> I[/\"read total\"/]\nI --> D1{\"total >= 1000 ?\"}\nD1 -->|Yes| A[\"rate = 0.10\"]\nD1 -->|No| D2{\"total >= 500 ?\"}\nD2 -->|Yes| B[\"rate = 0.05\"]\nD2 -->|No| C[\"rate = 0\"]\nA --> N[\"net = total - total * rate\"]\nB --> N\nC --> N\nN --> O[/\"print Net = net\"/]\nO --> E([\"End\"])","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double total, rate, net;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"1200\n","expected":"Net = 1080\n"},{"input":"1000\n","expected":"Net = 900\n"},{"input":"999.99\n","expected":"Net = 949.99\n"},{"input":"500\n","expected":"Net = 475\n"},{"input":"499.5\n","expected":"Net = 499.5\n"},{"input":"0\n","expected":"Net = 0\n"},{"input":"2550.75\n","expected":"Net = 2295.68\n"}],"samples":1},{"id":"s6q2","title":"เงินฝากเพิ่มเป็นสองเท่า","kind":"fix","tags":["while"],"body":"ฝากเงิน <code>P<\/code> บาท ดอกเบี้ยทบต้น <code>r<\/code> เปอร์เซ็นต์ต่อปี ต้องใช้เวลากี่ปีเงินจึงถึง 2 เท่าของต้นทุนขึ้นไปเป็นครั้งแรก<br>\n(ทุกปี amount = amount × (1 + r/100))<br>\nโค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic<\/b> จงแก้ให้ถูกต้อง<br>\n<b>Input:<\/b> P r (จำนวนจริง r &gt; 0) &nbsp; <b>Output:<\/b> <code>Years = จำนวนปี<\/code>","flow":null,"starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double P, r;\n    cin >> P >> r;\n    double amount = P;\n    int years = 0;\n    while (amount > 2 * P) {\n        amount = amount * (1 + r / 100)\n        years++;\n    }\n    cout << \"Years = \" << years << endl;\n    return 0;\n}\n","tests":[{"input":"1000 5\n","expected":"Years = 15\n"},{"input":"5000 10\n","expected":"Years = 8\n"},{"input":"100 50\n","expected":"Years = 2\n"},{"input":"2000 3.5\n","expected":"Years = 21\n"},{"input":"1 100\n","expected":"Years = 1\n"},{"input":"10000 7\n","expected":"Years = 11\n"}],"samples":1},{"id":"s6q3","title":"ทรงกระบอก","kind":"fill","tags":["cmath","function"],"body":"หาปริมาตร V = π r² h และพื้นที่ผิวทั้งหมด A = 2π r (r + h) ของทรงกระบอก<br>\nเติมโค้ดในช่อง <code>_____<\/code> (ใช้ <code>M_PI<\/code> จาก &lt;cmath&gt;)<br>\n<b>Input:<\/b> r h &nbsp; <b>Output:<\/b> <code>Volume = ค่า<\/code> และ <code>Area = ค่า<\/code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)","flow":null,"starter":"#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble volume(double r, double h) {\n    return _____ * pow(r, 2) * h;\n}\n\ndouble area(double r, double h) {\n    return 2 * M_PI * r * (_____ + _____);\n}\n\nint main() {\n    double r, h;\n    cin >> r >> h;\n    cout << \"Volume = \" << volume(r, h) << endl;\n    cout << \"Area = \" << area(r, h) << endl;\n    return 0;\n}\n","tests":[{"input":"1 1\n","expected":"Volume = 3.14159\nArea = 12.5664\n"},{"input":"3 5\n","expected":"Volume = 141.372\nArea = 150.796\n"},{"input":"2.5 10\n","expected":"Volume = 196.35\nArea = 196.35\n"},{"input":"0.5 4\n","expected":"Volume = 3.14159\nArea = 14.1372\n"},{"input":"10 0.1\n","expected":"Volume = 31.4159\nArea = 634.602\n"},{"input":"7 7\n","expected":"Volume = 1077.57\nArea = 615.752\n"}],"samples":1},{"id":"s6q4","title":"ตรวจความแข็งแรงของรหัสผ่าน","kind":"fill","tags":["string","function","while"],"body":"รหัสผ่านที่ \"Strong\" ต้องยาวอย่างน้อย 8 ตัวอักษร และมีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลขอย่างน้อยอย่างละ 1 ตัว (รับรหัสผ่านที่ไม่มีเว้นวรรค 1 คำ)<br>\nเติมโค้ดในช่อง <code>_____<\/code><br>\n<b>Output:<\/b> <code>Strong<\/code> หรือ <code>Weak<\/code>","flow":null,"starter":"#include <iostream>\n#include <string>\nusing namespace std;\n\nbool isStrong(string pw) {\n    bool hasUpper = false, hasLower = false, hasDigit = false;\n    int i = 0;\n    while (i < pw.length()) {\n        if (_____(pw[i])) hasUpper = true;\n        if (islower(pw[i])) hasLower = true;\n        if (isdigit(_____)) hasDigit = true;\n        i++;\n    }\n    return pw.length() >= _____ && hasUpper && hasLower && hasDigit;\n}\n\nint main() {\n    string pw;\n    cin >> pw;\n    if (isStrong(pw)) cout << \"Strong\" << endl;\n    else cout << \"Weak\" << endl;\n    return 0;\n}\n","tests":[{"input":"Abcdef12\n","expected":"Strong\n"},{"input":"abcdefgh1\n","expected":"Weak\n"},{"input":"ABCDEFG1\n","expected":"Weak\n"},{"input":"Ab1\n","expected":"Weak\n"},{"input":"Password123\n","expected":"Strong\n"},{"input":"12345678\n","expected":"Weak\n"},{"input":"HelloWorld\n","expected":"Weak\n"},{"input":"aB3dEfGh\n","expected":"Strong\n"}],"samples":1},{"id":"s6q5","title":"เกมทายเลข","kind":"flow","tags":["while","if-else"],"body":"เขียนโปรแกรมตาม <b>flowchart<\/b> เกมทายเลข เลขลับคือ <code>37<\/code> ผู้เล่นทายได้สูงสุด 5 ครั้ง<br>\nInput: ตัวเลขที่ผู้เล่นทายทีละครั้ง (มีให้ครบอย่างน้อยเท่าที่เกมต้องการ) &nbsp; Output ตามที่ flowchart ระบุ","flow":"flowchart TD\nS([\"Start\"]) --> A[\"secret = 37 , tries = 0 , won = 0\"]\nA --> L{\"tries < 5 and won == 0 ?\"}\nL -->|Yes| R[/\"read guess\"/]\nR --> T[\"tries = tries + 1\"]\nT --> C{\"guess == secret ?\"}\nC -->|Yes| W[\"won = 1\"]\nC -->|No| D{\"guess < secret ?\"}\nD -->|Yes| LO[/\"print Too low\"/]\nD -->|No| HI[/\"print Too high\"/]\nW --> L\nLO --> L\nHI --> L\nL -->|No| Q{\"won == 1 ?\"}\nQ -->|Yes| PW[/\"print You win in tries tries\"/]\nQ -->|No| PL[/\"print You lose! The number was secret\"/]\nPW --> E([\"End\"])\nPL --> E","starter":"#include <iostream>\nusing namespace std;\n\nint main() {\n    int secret, tries, won, guess;\n    // เขียนโค้ดตาม flowchart\n\n\n    return 0;\n}\n","tests":[{"input":"37\n","expected":"You win in 1 tries\n"},{"input":"50 25 37\n","expected":"Too high\nToo low\nYou win in 3 tries\n"},{"input":"10 20 30 40 50\n","expected":"Too low\nToo low\nToo low\nToo high\nToo high\nYou lose! The number was 37\n"},{"input":"1 99 50 40 38\n","expected":"Too low\nToo high\nToo high\nToo high\nToo high\nYou lose! The number was 37\n"},{"input":"36 38 37\n","expected":"Too low\nToo high\nYou win in 3 tries\n"},{"input":"60 70 80 90 99 37\n","expected":"Too high\nToo high\nToo high\nToo high\nToo high\nYou lose! The number was 37\n"}],"samples":1}]}];
+const POINTS=20, KEY='cpe102-practical-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND={flow:'เขียนตาม Flowchart',fix:'แก้โค้ดที่ผิด',fill:'เติมโค้ด',write:'เขียนโปรแกรม'};
+const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+/* ---------- runner (web worker with sync fallback) ---------- */
+let worker=null,pending=new Map(),seq=0;
+function makeWorker(){
+  const src=document.getElementById('interp').textContent+
+   "\nonmessage=function(e){var d=e.data,out=[];for(var i=0;i<d.inputs.length;i++){try{out.push(__cpp.run(d.code,d.inputs[i]));}catch(err){out.push({status:'RE',output:'',message:'internal error: '+err.message,line:0});}}postMessage({id:d.id,res:out});};";
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+  const w=new Worker(url);
+  w.onmessage=e=>{const p=pending.get(e.data.id);if(p){clearTimeout(p.timer);pending.delete(e.data.id);p.res(e.data.res);}};
+  w.onerror=()=>{for(const [id,p] of pending){clearTimeout(p.timer);p.res(p.n.map(()=>({status:'RE',output:'',message:'runner error',line:0})));}pending.clear();worker=null;};
+  return w;
+}
+function runBatch(code,inputs){
+  return new Promise(res=>{
+    let w=null;
+    try{w=worker||(worker=makeWorker());}catch(e){w=null;}
+    if(!w){res(inputs.map(i=>{try{return window.__cpp.run(code,i);}catch(e){return {status:'RE',output:'',message:String(e),line:0};}}));return;}
+    const id=++seq;
+    const timer=setTimeout(()=>{pending.delete(id);try{w.terminate();}catch(e){}worker=null;res(inputs.map(()=>({status:'TLE',output:'',message:'Time limit exceeded',line:0})));},30000);
+    pending.set(id,{res,timer,n:inputs});
+    w.postMessage({id,code,inputs});
+  });
+}
+/* ---------- state ---------- */
+let S=null,timerH=null,busy=false,errLine=0,saveT=null;
+function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(KEY);}catch(e){}}
+function nowMin(){return (Date.now()-S.startTs)/60000;}
+function setOf(){return DATA[S.setIdx];}
+/* ---------- scoring ---------- */
+const DEF_MULT=[100,80,75,50];
+function multOf(wrong){const m=(S.mult&&S.mult.length)?S.mult:DEF_MULT;return m[Math.min(wrong,m.length-1)];}
+function probStat(pi){
+  const P=S.probs[pi],tot=setOf().problems[pi].tests.length;
+  let wrong=0,solved=false,solvedMin=0,best=0;
+  for(const s of P.sub){
+    if(s.total)best=Math.max(best,s.passed/s.total);
+    if(solved)continue;
+    if(s.verdict==='AC'){solved=true;solvedMin=s.min;}
+    else wrong++;
+  }
+  const raw=POINTS*best,mult=multOf(wrong);
+  const score=Math.round(raw*mult/100*10)/10;
+  return {wrong,solved,solvedMin,best,raw:Math.round(raw*10)/10,mult,score,tries:P.sub.length,tot};
+}
+function totals(){
+  let sc=0,solved=0;
+  setOf().problems.forEach((_,i)=>{const t=probStat(i);sc+=t.score;if(t.solved)solved++;});
+  return {score:Math.round(sc*10)/10,solved};
+}
+window.__app={DATA,$,esc,KIND,norm,runBatch,POINTS,get S(){return S;},set S(v){S=v;},save,load,clearSave,nowMin,setOf,probStat,totals,
+  get busy(){return busy;},set busy(v){busy=v;},get errLine(){return errLine;},set errLine(v){errLine=v;},
+  get timerH(){return timerH;},set timerH(v){timerH=v;},get saveT(){return saveT;},set saveT(v){saveT=v;}};
+})();
+
+(function(){
+'use strict';
+const A=window.__app,$=A.$,esc=A.esc,DATA=A.DATA;
+let mmLoad=null,fcN=0;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800);}
+function show(id){['start','exam','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
+function fmtT(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;const p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(s);}
+function modal(html,btns){
+  const m=$('modal');m.innerHTML='<div class="modal"><div class="card">'+html+'<div class="actions" style="margin-top:16px;justify-content:flex-end"></div></div></div>';
+  const box=m.querySelector('.actions');
+  btns.forEach(b=>{const e=document.createElement('button');e.className='btn'+(b.pri?' pri':'');e.textContent=b.t;e.onclick=()=>{m.innerHTML='';b.f&&b.f();};box.appendChild(e);});
+}
+/* ---------- start ---------- */
+function initStart(){
+  const sel=$('setSel');
+  sel.innerHTML='<option value="-1">สุ่มชุด</option>'+DATA.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+'</option>').join('');
+  const old=A.load();
+  const rb=$('resumeBox');
+  if(old&&!old.finished){
+    rb.classList.remove('hidden');
+    rb.innerHTML='พบการสอบที่ยังไม่เสร็จ ('+esc(DATA[old.setIdx].name)+' · '+esc(old.name)+') <button class="btn pri" id="resBtn" style="margin-left:8px">ทำต่อ</button>';
+    $('resBtn').onclick=()=>{A.S=old;enter();};
+  }
+  $('goBtn').onclick=()=>{
+    const name=$('name').value.trim()||'ไม่ระบุชื่อ';
+    let si=parseInt(sel.value,10);if(si<0)si=Math.floor(Math.random()*DATA.length);
+    const set=DATA[si];
+    A.S={name,setIdx:si,startTs:Date.now(),limitMin:Math.max(0,parseFloat($('limit').value)||0),
+      mult:parseMult($('mult').value),
+      finished:false,cur:0,probs:set.problems.map(p=>({code:p.starter,sub:[],last:null}))};
+    A.save();enter();
+  };
+}
+function parseMult(v){const a=String(v).split(/[\s,]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x)&&x>=0&&x<=100);return a.length?a:[100,80,75,50];}
+function enter(){
+  const S=A.S;
+  show('exam');
+  $('tSet').textContent=DATA[S.setIdx].name;$('tName').textContent=S.name;
+  buildTabs();openProblem(S.cur,true);tick();
+  clearInterval(A.timerH);A.timerH=setInterval(tick,1000);
+}
+function tick(){
+  const S=A.S;if(!S||S.finished)return;
+  const el=(Date.now()-S.startTs)/1000;const t=$('tTimer');
+  if(S.limitMin>0){
+    const rem=S.limitMin*60-el;t.textContent=fmtT(rem);t.classList.toggle('low',rem<300);
+    if(rem<=0){finish(true);}
+  }else{t.textContent=fmtT(el);t.classList.remove('low');}
+}
+/* ---------- problems ---------- */
+function buildTabs(){
+  const S=A.S,ps=A.setOf().problems;
+  $('tabs').innerHTML=ps.map((p,i)=>{
+    const st=A.probStat(i);const cls=st.solved?'ok':(st.tries?'bad':'');
+    return '<button class="tab'+(i===S.cur?' on':'')+'" data-i="'+i+'"><span class="dot '+cls+'"></span>ข้อ '+(i+1)+'</button>';
+  }).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{saveCode();openProblem(+b.dataset.i);});
+}
+function sampleOf(p){return p.tests[0];}
+function openProblem(i,first){
+  const S=A.S,p=A.setOf().problems[i];
+  S.cur=i;A.errLine=0;
+  buildTabs();
+  const sm=sampleOf(p);
+  $('pbox').innerHTML=
+    '<div class="chips"><span class="chip kind">'+A.KIND[p.kind]+'</span>'+(p.tags||[]).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'<span class="chip">'+A.POINTS+' คะแนน</span></div>'+
+    '<h2>ข้อ '+(i+1)+'. '+esc(p.title)+'</h2><div class="pbody">'+p.body+'</div>'+
+    (p.flow?'<div class="flowbox" id="flowbox"><div class="flowcap">กำลังโหลด flowchart...</div></div><div class="flowcap">ทำตามชื่อตัวแปรและข้อความ output ใน flowchart ให้ตรงทุกตัวอักษร</div>':'')+
+    '<div class="sample"><div><b>ตัวอย่าง Input</b><pre class="io">'+esc(sm.input)+'</pre></div><div><b>ตัวอย่าง Output</b><pre class="io">'+esc(sm.expected)+'</pre></div></div>';
+  if(p.flow)renderFlow($('flowbox'),p.flow);
+  $('code').value=S.probs[i].code;
+  gutter();renderLast();renderHist();
+  $('code').readOnly=!!S.finished;
+}
+function loadMermaid(){
+  if(window.mermaid)return Promise.resolve();
+  if(!mmLoad)mmLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';s.onload=ok;s.onerror=()=>{mmLoad=null;no(new Error('load'));};document.head.appendChild(s);});
+  return mmLoad;
+}
+async function renderFlow(el,src){
+  try{
+    await loadMermaid();
+    window.mermaid.initialize({startOnLoad:false,theme:'neutral',securityLevel:'strict',flowchart:{htmlLabels:true,useMaxWidth:true,curve:'basis'}});
+    const r=await window.mermaid.render('fc'+(++fcN),fixLabels(src));
+    el.innerHTML=r.svg;
+  }catch(e){
+    el.innerHTML='<div class="flowcap">โหลดภาพ flowchart ไม่สำเร็จ (ต้องต่อเน็ต) ใช้โครงข้อความด้านล่างแทน</div><pre class="io">'+esc(textFlow(src))+'</pre>';
+  }
+}
+function fixLabels(src){return src.replace(/"([^"]*)"/g,function(m,t){return '"'+t.replace(/<br\/>/g,'\u0001').replace(/</g,'#lt;').replace(/>/g,'#gt;').replace(/\u0001/g,'<br/>')+'"';});}
+function textFlow(src){return src.replace(/<br\/>/g,' / ');}
+/* ---------- editor ---------- */
+function gutter(){
+  const n=$('code').value.split('\n').length;let h='';
+  for(let i=1;i<=n;i++)h+=(i===A.errLine?'<span class="err">'+i+'</span>':i)+'\n';
+  $('gut').innerHTML=h;$('gut').scrollTop=$('code').scrollTop;
+}
+function saveCode(){const S=A.S;if(!S)return;S.probs[S.cur].code=$('code').value;A.save();}
+function initEditor(){
+  const c=$('code');
+  c.addEventListener('input',()=>{A.errLine=0;gutter();clearTimeout(A.saveT);A.saveT=setTimeout(saveCode,400);});
+  c.addEventListener('scroll',()=>{$('gut').scrollTop=c.scrollTop;});
+  c.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();c.setRangeText('    ',c.selectionStart,c.selectionEnd,'end');c.dispatchEvent(new Event('input'));}
+    else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+      const v=c.value,pos=c.selectionStart;const ls=v.lastIndexOf('\n',pos-1)+1;const line=v.slice(ls,pos);
+      let ind=/^\s*/.exec(line)[0];if(/\{\s*$/.test(line))ind+='    ';
+      e.preventDefault();c.setRangeText('\n'+ind,c.selectionStart,c.selectionEnd,'end');c.dispatchEvent(new Event('input'));
+    }
+  });
+  $('resetBtn').onclick=()=>{
+    if(A.S.finished)return;
+    modal('<b>คืนค่าโค้ดเริ่มต้น?</b><div class="hint">โค้ดที่คุณเขียนในข้อนี้จะหายไป</div>',[{t:'ยกเลิก'},{t:'คืนค่า',pri:true,f:()=>{const p=A.setOf().problems[A.S.cur];$('code').value=p.starter;A.errLine=0;gutter();saveCode();}}]);
+  };
+}
+
+/* ---------- run / submit ---------- */
+function setBusy(b){A.busy=b;$('subBtn').disabled=b;}
+async function doSubmit(){
+  const S=A.S;
+  if(A.busy||S.finished)return;
+  saveCode();setBusy(true);A.errLine=0;
+  const p=A.setOf().problems[S.cur];
+  $('res').innerHTML='<div class="verdict warn">กำลังตรวจ...</div>';
+  const rs=await A.runBatch($('code').value,p.tests.map(t=>t.input));
+  setBusy(false);
+  const tests=rs.map((r,i)=>{
+    const ok=r.status==='ok'&&A.norm(r.output)===A.norm(p.tests[i].expected);
+    return {ok,status:r.status==='ok'?(ok?'AC':'WA'):r.status,out:r.output,msg:r.message||'',line:r.line||0};
+  });
+  const passed=tests.filter(t=>t.ok).length,total=tests.length;
+  let verdict='WA';
+  if(passed===total)verdict='AC';
+  else if(tests.some(t=>t.status==='CE'))verdict='CE';
+  else if(tests.some(t=>t.status==='TLE'))verdict='TLE';
+  else if(tests.some(t=>t.status==='RE'))verdict='RE';
+  const rec={min:A.nowMin(),passed:verdict==='CE'?0:passed,total,verdict:verdict==='AC'?'AC':'NO'};
+  const P=S.probs[S.cur];P.sub.push(rec);
+  P.last={verdict:verdict==='AC'?'AC':'NO'};
+  A.save();buildTabs();gutter();renderLast();renderHist();
+}
+function renderLast(){
+  const S=A.S,L=S.probs[S.cur].last,el=$('res');
+  if(!L){el.innerHTML='';return;}
+  el.innerHTML=L.verdict==='AC'?'<div class="verdict ok">✓ ถูกต้อง<small>ผ่านทุก test case</small></div>':'<div class="verdict bad">✗ ยังไม่ถูกต้อง<small>ตรวจโค้ดแล้วส่งใหม่ได้ (นับเป็นการส่งผิด)</small></div>';
+}
+function multNext(w){const m=(A.S.mult&&A.S.mult.length)?A.S.mult:[100,80,75,50];return m[Math.min(w+1,m.length-1)];}
+function renderHist(){
+  const S=A.S,P=S.probs[S.cur],st=A.probStat(S.cur);
+  if(!P.sub.length){$('hist').innerHTML='ยังไม่เคยส่งข้อนี้';return;}
+  $('hist').innerHTML='ส่งแล้ว '+st.tries+' ครั้ง · ส่งผิด '+st.wrong+' ครั้ง · ตัวคูณคะแนนตอนนี้ <b style="color:var(--ink)">'+st.mult+'%</b>'+
+    (st.solved?'':' (ถ้าส่งผิดอีก จะเหลือ '+multNext(st.wrong)+'%)')+
+    '<div style="margin-top:4px">'+P.sub.map((s,i)=>'<span>#'+(i+1)+' '+(s.verdict==='AC'?'✓':'✗')+'</span>').join('')+'</div>';
+}
+/* ---------- finish / result ---------- */
+function finish(auto){
+  const S=A.S;if(!S||S.finished)return;
+  S.finished=true;S.endTs=Date.now();saveCode();A.save();clearInterval(A.timerH);
+  showResult(auto);
+}
+function summaryText(){
+  const S=A.S,set=A.setOf(),tt=A.totals();
+  const used=Math.min((S.endTs-S.startTs)/1000,S.limitMin>0?S.limitMin*60:1e9);
+  let t='CPE102 Practical - '+set.name+'\nชื่อ: '+S.name+'\nเวลาที่ใช้: '+fmtT(used)+'\nคะแนน: '+tt.score+' / '+(A.POINTS*set.problems.length)+'   ผ่าน '+tt.solved+' ข้อ\n';
+  set.problems.forEach((p,i)=>{const s=A.probStat(i);
+    t+='ข้อ '+(i+1)+' '+p.title+': '+(s.solved?'ผ่าน':(s.tries?'ไม่ผ่าน (best '+Math.round(s.best*100)+'%)':'ไม่ได้ส่ง'))+' | คะแนนดิบ '+s.raw+' x '+s.mult+'% = '+s.score+' | ส่ง '+s.tries+' ครั้ง (ผิด '+s.wrong+')'+(s.solved?' | นาทีที่ '+Math.floor(s.solvedMin):'')+'\n';});
+  return t;
+}
+function showResult(auto){
+  const S=A.S,set=A.setOf(),tt=A.totals();
+  const rows=set.problems.map((p,i)=>{const s=A.probStat(i);
+    return '<tr><td>'+(i+1)+'. '+esc(p.title)+'</td><td>'+(s.solved?'<span style="color:var(--ok);font-weight:600">ผ่าน</span>':(s.tries?'<span style="color:var(--bad)">ไม่ผ่าน</span>':'<span style="color:var(--mute)">ไม่ได้ส่ง</span>'))+'</td><td class="n">'+s.tries+' ('+s.wrong+')</td><td class="n">'+s.raw+'</td><td class="n">'+s.mult+'%</td><td class="n"><b>'+s.score+'</b></td></tr>';}).join('');
+  $('result').innerHTML='<div class="card"><div class="brand">ส่งข้อสอบแล้ว · '+esc(set.name)+'</div>'+
+    (auto?'<div class="verdict warn" style="margin-top:8px">หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ</div>':'')+
+    '<h1 style="margin-top:10px">'+esc(S.name)+'</h1>'+
+    '<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span class="big-score">'+tt.score+'</span><span class="sub" style="margin:0">/ '+(A.POINTS*set.problems.length)+' คะแนน · ผ่าน '+tt.solved+' ข้อ</span></div>'+
+    '<table class="rtable"><tr><th>ข้อ</th><th>ผล</th><th class="n">ส่ง (ผิด)</th><th class="n">คะแนนดิบ</th><th class="n">ตัวคูณ</th><th class="n">คะแนน</th></tr>'+rows+'</table>'+
+    '<textarea class="copybox mono" id="sumTxt" readonly></textarea>'+
+    '<div class="actions"><button class="btn pri" id="cpBtn">คัดลอกสรุปผล</button><button class="btn" id="newBtn">ทำชุดใหม่</button></div></div>';
+  $('sumTxt').value=summaryText();
+  $('cpBtn').onclick=()=>{const t=$('sumTxt');t.select();let ok=false;try{ok=navigator.clipboard&&navigator.clipboard.writeText(t.value)&&true;}catch(e){}
+    try{if(!ok)ok=document.execCommand('copy');}catch(e){}toast(ok?'คัดลอกแล้ว':'เลือกข้อความแล้ว กด Ctrl+C');};
+  $('newBtn').onclick=()=>{A.clearSave();A.S=null;location.reload();};
+  show('result');
+}
+/* ---------- boot ---------- */
+function boot(){
+  initStart();initEditor();
+  $('subBtn').onclick=doSubmit;
+  $('finBtn').onclick=()=>{
+    const left=A.setOf().problems.map((_,i)=>A.probStat(i)).filter(s=>!s.solved).length;
+    modal('<b>ส่งข้อสอบ?</b><div class="hint">'+(left?'ยังมี '+left+' ข้อที่ยังไม่ผ่าน ':'')+'เมื่อส่งแล้วจะแก้ไขต่อไม่ได้</div>',[{t:'ยังไม่ส่ง'},{t:'ส่งข้อสอบ',pri:true,f:()=>finish(false)}]);
+  };
+  const old=A.load();
+  if(old&&old.finished){A.S=old;showResult(false);}
+}
+boot();
+})();
+
+</script>
+</body>
+</html>
