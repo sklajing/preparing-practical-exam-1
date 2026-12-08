@@ -116,36 +116,36 @@ int main() {
   },
   {
     id: "s3q4",
-    title: "จำนวนรถบัสที่ต้องใช้",
+    title: "มูลค่ารถหลังเสื่อมราคา",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["cmath","function"],
-    body: `มีนักเรียน <code>p</code> คน รถบัสแต่ละคันนั่งได้ <code>c</code> คน ต้องใช้รถอย่างน้อยกี่คัน (ปัดขึ้น) และค่าเช่าคันละ 1500 บาท<br>
-เติมโค้ดในช่อง <code>_____</code> ระวังการหารจำนวนเต็ม<br>
-<b>Input:</b> p c &nbsp; <b>Output:</b> <code>Buses = จำนวนคัน</code> และบรรทัดถัดไป <code>Cost = ค่าเช่ารวม</code>`,
+    body: `รถยนต์ราคา <code>price</code> บาท เสื่อมราคาปีละ <code>rate</code> เปอร์เซ็นต์ของมูลค่าในปีก่อนหน้า ดังนั้นมูลค่าหลังผ่านไป <code>years</code> ปี = price × (1 − rate/100)<sup>years</sup><br>
+เติมโค้ดในช่อง <code>_____</code> ให้ฟังก์ชัน <code>valueAfter</code> คืนมูลค่าหลัง years ปี (ใช้ฟังก์ชันจาก &lt;cmath&gt;)<br>
+<b>Input:</b> price rate years (price, rate เป็นจำนวนจริง years เป็นจำนวนเต็ม) &nbsp; <b>Output:</b> <code>Value = ค่า</code> (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)`,
     starter: `#include <iostream>
 #include <cmath>
 using namespace std;
 
-int busesNeeded(int p, int c) {
-    return _____( (_____) p / c );
+double valueAfter(double price, double rate, int years) {
+    double factor = 1 - rate / _____;
+    return price * _____(factor, _____);
 }
 
 int main() {
-    int p, c;
-    cin >> p >> c;
-    int b = busesNeeded(p, c);
-    cout << "Buses = " << b << endl;
-    cout << "Cost = " << _____ * 1500 << endl;
+    double price, rate;
+    int years;
+    cin >> price >> rate >> years;
+    cout << "Value = " << valueAfter(price, rate, _____) << endl;
     return 0;
 }
 `, // starter code shown to the student
     tests: [ // hidden test cases: stdin -> expected output
-      {input: "100 40\n", expected: "Buses = 3\nCost = 4500\n"},
-      {input: "80 40\n", expected: "Buses = 2\nCost = 3000\n"},
-      {input: "1 50\n", expected: "Buses = 1\nCost = 1500\n"},
-      {input: "121 30\n", expected: "Buses = 5\nCost = 7500\n"},
-      {input: "45 45\n", expected: "Buses = 1\nCost = 1500\n"},
-      {input: "46 45\n", expected: "Buses = 2\nCost = 3000\n"}
+      {input: "1000 10 3\n", expected: "Value = 729\n"},
+      {input: "2500 8 4\n", expected: "Value = 1790.98\n"},
+      {input: "100 20 0\n", expected: "Value = 100\n"},
+      {input: "500 5 2\n", expected: "Value = 451.25\n"},
+      {input: "12000 15 5\n", expected: "Value = 5324.46\n"},
+      {input: "750 12.5 3\n", expected: "Value = 502.441\n"}
     ],
     samples: 1
   },
