@@ -151,15 +151,24 @@ int main() {
   },
   {
     id: "s3q5",
-    title: "รหัสเลื่อนตัวอักษร (Caesar)",
+    title: "รหัสเลื่อนตัวอักษร (Caesar) แบบเขียนฟังก์ชัน",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
-    tags: ["string","while"],
+    tags: ["string","function","while"],
     body: `รับ <code>k</code> (เลื่อนไปข้างหน้า k ตำแหน่ง) แล้วรับข้อความ 1 คำ (ไม่มีเว้นวรรค) เข้ารหัสเฉพาะ<b>ตัวพิมพ์เล็ก a-z</b> โดยเลื่อนวนกลับจาก z ไป a ได้ ตัวอักษรอื่นคงเดิม<br>
+ให้เขียนฟังก์ชัน <code>shift(c, k)</code> ที่คืนตัวอักษรหลังเลื่อนของ 1 ตัวอักษร แล้วเรียกใช้ใน <code>main</code> กับทุกตัวอักษรของข้อความ<br>
 เติมโค้ดในช่อง <code>_____</code><br>
 <b>Input:</b> k แล้วตามด้วยข้อความ &nbsp; <b>Output:</b> ข้อความที่เข้ารหัสแล้ว`,
     starter: `#include <iostream>
 #include <string>
 using namespace std;
+
+// คืนตัวอักษร c ที่เลื่อนไปข้างหน้า k ตำแหน่ง (เฉพาะตัวพิมพ์เล็ก a-z)
+char shift(char c, int k) {
+    if (c >= 'a' && c <= 'z') {
+        return 'a' + (c - _____ + k) % _____;
+    }
+    return c;
+}
 
 int main() {
     int k;
@@ -167,9 +176,7 @@ int main() {
     cin >> k >> text;
     int i = 0;
     while (i < text.size()) {
-        if (text[i] >= 'a' && text[i] <= 'z') {
-            text[i] = 'a' + (text[i] - _____ + k) % _____;
-        }
+        text[i] = shift(text[i], _____);
         _____;
     }
     cout << text << endl;

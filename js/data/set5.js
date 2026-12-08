@@ -158,31 +158,38 @@ int main() {
   },
   {
     id: "s5q5",
-    title: "สลับตัวพิมพ์เล็ก/ใหญ่",
+    title: "สลับตัวพิมพ์เล็ก/ใหญ่ (ฟังก์ชัน toggleCase)",
     kind: "fix", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
-    tags: ["string","while"],
-    body: `รับข้อความ 1 คำ (ไม่มีเว้นวรรค) แล้วสลับตัวพิมพ์เล็ก↔ใหญ่ของตัวอักษรภาษาอังกฤษ (ตัวอื่นคงเดิม) และนับจำนวนตัวอักษรที่ถูกสลับ<br>
+    tags: ["string","function"],
+    body: `รับข้อความ 1 คำ (ไม่มีเว้นวรรค) แล้วสลับตัวพิมพ์เล็ก↔ใหญ่ของตัวอักษรภาษาอังกฤษ (ตัวอื่นคงเดิม) และนับจำนวนตัวอักษรที่ถูกสลับ โดยใช้ฟังก์ชัน <code>toggleCase</code> ที่สลับให้ 1 ตัวอักษร<br>
 โค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic</b> จงแก้ให้ถูกต้อง<br>
 <b>Output:</b> บรรทัดแรกเป็นข้อความที่สลับแล้ว บรรทัดสอง <code>Changed = จำนวน</code>`,
     starter: `#include <iostream>
 #include <string>
 using namespace std;
 
+char toggleCase(char c) {
+    if (c >= 'a' && c < 'z') {
+        return c - 32;
+    }
+    else if (c >= 'A' && c <= 'Z') {
+        return c + 32
+    }
+    return c;
+}
+
 int main() {
     string s;
     cin >> s;
     int changed = 0;
     for (int i = 0; i < s.size(); i++) {
-        if (s[i] >= 'a' && s[i] <= 'z') {
-            s[i] = s[i] - 32;
-        }
-        else if (s[i] >= 'A' && s[i] <= 'Z') {
-            s[i] = s[i] + 32;
+        if (toggleCase(s[i]) == s[i]) {
             changed++;
         }
+        s[i] = toggleCase(s[i]);
     }
     cout << s << endl;
-    cout << "Changed = " << changed << endl
+    cout << "Changed = " << changed << endl;
     return 0;
 }
 `, // starter code shown to the student
@@ -192,7 +199,9 @@ int main() {
       {input: "12345\n", expected: "12345\nChanged = 0\n"},
       {input: "C++IsGreat!\n", expected: "c++iSgREAT!\nChanged = 8\n"},
       {input: "cPe102\n", expected: "CpE102\nChanged = 3\n"},
-      {input: "aZ\n", expected: "Az\nChanged = 2\n"}
+      {input: "aZ\n", expected: "Az\nChanged = 2\n"},
+      {input: "xyz\n", expected: "XYZ\nChanged = 3\n"},
+      {input: "Zz\n", expected: "zZ\nChanged = 2\n"}
     ],
     samples: 1
   },

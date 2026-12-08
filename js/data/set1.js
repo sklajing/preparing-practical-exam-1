@@ -158,10 +158,11 @@ int main() {
   },
   {
     id: "s1q5",
-    title: "นับสระและตัวพิมพ์ใหญ่",
+    title: "นับสระและตัวพิมพ์ใหญ่ (เขียนฟังก์ชันช่วย)",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
-    tags: ["string","while"],
+    tags: ["string","function","while"],
     body: `รับข้อความ 1 คำ (ไม่มีเว้นวรรค) แล้วนับจำนวน<b>สระภาษาอังกฤษ</b> (a e i o u ทั้งตัวพิมพ์เล็กและใหญ่) และจำนวน<b>ตัวพิมพ์ใหญ่</b><br>
+โปรแกรมแบ่งงานเป็นฟังก์ชันช่วย 2 ตัว: <code>toLower</code> แปลงตัวพิมพ์ใหญ่เป็นตัวพิมพ์เล็ก และ <code>isVowel</code> ตรวจว่าเป็นสระหรือไม่<br>
 คำใบ้: ตัวพิมพ์ใหญ่ A-Z มีรหัส ASCII น้อยกว่าตัวพิมพ์เล็กอยู่ 32<br>
 เติมโค้ดในช่อง <code>_____</code><br>
 <b>Output:</b> บรรทัดแรก <code>Vowels = x</code> บรรทัดสอง <code>Uppercase = y</code>`,
@@ -169,18 +170,29 @@ int main() {
 #include <string>
 using namespace std;
 
+// แปลงตัวพิมพ์ใหญ่ A-Z เป็นตัวพิมพ์เล็ก (ตัวอื่นคืนค่าเดิม)
+char toLower(char c) {
+    if (c >= 'A' && c <= _____) {
+        return c + _____;
+    }
+    return c;
+}
+
+// คืน true ถ้า c เป็นสระ (c ต้องเป็นตัวพิมพ์เล็ก)
+bool isVowel(char c) {
+    return c == 'a' || c == 'e' || c == 'i' || _____ || c == 'u';
+}
+
 int main() {
     string text;
     cin >> text;
     int vowels = 0, upper = 0;
     int i = 0;
     while (i < text._____()) {
-        char c = text[i];
-        if (c >= 'A' && c <= _____) {
+        if (text[i] >= 'A' && text[i] <= 'Z') {
             upper++;
-            c = c + _____;
         }
-        if (c == 'a' || c == 'e' || c == 'i' || _____ || c == 'u') {
+        if (isVowel(toLower(text[i]))) {
             vowels++;
         }
         i++;
