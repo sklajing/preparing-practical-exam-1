@@ -16,7 +16,7 @@ function initStart(){
     let si=parseInt(sel.value,10);if(si<0)si=Math.floor(Math.random()*DATA.length);
     const set=DATA[si];
     A.S={name,setIdx:si,startTs:Date.now(),limitMin:Math.max(0,parseFloat($('limit').value)||0),
-      mult:parseMult($('mult').value),
+      mult:parseMult($('mult').value),detail:$('detail').checked,
       finished:false,cur:0,probs:set.problems.map(p=>({code:p.starter,sub:[],last:null}))};
     A.save();enter();
   };

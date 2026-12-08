@@ -13,7 +13,7 @@
   <div class="card">
     <div class="brand">CPE102 · Practical Exam</div>
     <h1>ห้องสอบ Practical (C++)</h1>
-    <p class="sub">6 ข้อ ข้อละ 20 คะแนน หัวข้อ if-else · while · function · cmath · string · array ส่งตรวจได้เลย ระบบจะบอกแค่ว่าถูกหรือผิด ไม่บอกว่าผิดตรงไหน</p>
+    <p class="sub">6 ข้อ ข้อละ 20 คะแนน หัวข้อ if-else · while · function · cmath · string · array ส่งตรวจได้เลย ระบบจะบอกว่าถูกหรือผิด (เปิดโหมดฝึกเพื่อดูผลทีละ test case ได้ด้านล่าง)</p>
     <label for="name">ชื่อเล่น หรือชื่ออะไรก็ได้ (ไม่บังคับ)</label>
     <input type="text" id="name" placeholder="เว้นว่างได้" autocomplete="off">
     <div class="hint">เป็นแค่ซ้อมสอบ ไม่ต้องใส่ชื่อจริงหรือรหัสนักศึกษา ผลสรุปจะขึ้นชื่อที่ใส่ไว้ตรงนี้ ถ้าเว้นว่างจะขึ้นว่า "ไม่ระบุชื่อ"</div>
@@ -24,6 +24,8 @@
     <label for="mult">สัดส่วนคะแนนตามจำนวนครั้งที่ส่งผิด (%)</label>
     <input type="text" id="mult" value="100,80,75,50" autocomplete="off">
     <div class="hint">เรียงตามจำนวนครั้งที่ส่งผิดก่อนผ่าน: ผิด 0 ครั้ง = 100%, ผิด 1 ครั้ง = 80%, ผิด 2 ครั้ง = 75%, ผิด 3 ครั้งขึ้นไป = 50% (ค่าสุดท้ายใช้กับทุกครั้งที่เกินจากนั้น) คิดจากคะแนนดิบของข้อนั้น ส่งแล้วไม่ผ่านทุก test (รวมถึง Compile Error) นับเป็นส่งผิด</div>
+    <label class="chk"><input type="checkbox" id="detail" checked> <span>โหมดฝึก: หลังส่งให้แสดงผลทีละ test case (input / ผลที่ถูก / ผลของเรา และบรรทัดที่ error)</span></label>
+    <div class="hint">ติ๊กออกถ้าอยากให้เหมือนสอบจริง คือบอกแค่ว่าถูกหรือผิด การหักคะแนนไม่เปลี่ยนตามโหมดนี้</div>
     <button class="btn pri big" id="goBtn">เริ่มสอบ</button>
     <div id="resumeBox" class="hidden note"></div>
     <div class="note">ไม่มีปุ่มรันทดสอบ ตรวจโค้ดให้ดีก่อนกดส่ง ตัวตรวจรันโค้ดด้วยตัวแปล C++ ชุดย่อยในเบราว์เซอร์ (ไม่ใช่ g++ จริง) รองรับเนื้อหาของวิชา</div>

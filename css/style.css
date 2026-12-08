@@ -99,3 +99,21 @@ textarea.code:focus{outline:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal .card{max-width:420px;width:100%}
 </head>
+
+/* practice mode: per-test-case details */
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:13px;margin:16px 0 0}
+.chk input{margin-top:4px}
+.tcs{margin-top:12px}
+.tcs-h{font-size:13px;color:var(--mute);margin-bottom:6px}
+.tc{border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--card)}
+.tc summary{cursor:pointer;padding:7px 10px;font-weight:600;font-size:13px}
+.tc.pass summary{color:var(--ok)}
+.tc.fail summary{color:var(--bad)}
+.tc-b{padding:0 10px 10px}
+.tc-l{font-size:12px;color:var(--mute);margin:8px 0 3px}
+.tc-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc pre.io{margin:0;white-space:pre-wrap;word-break:break-word}
+.tc pre.msg{color:var(--bad)}
+.dl-box .dl{display:block;min-height:1.4em}
+.dl-box .dl.dx{background:var(--bad-soft);color:var(--bad)}
+@media (max-width:640px){.tc-2{grid-template-columns:1fr}}
