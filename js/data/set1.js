@@ -161,7 +161,8 @@ int main() {
     title: "นับสระและตัวพิมพ์ใหญ่",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["string","while"],
-    body: `รับข้อความ 1 บรรทัด (อาจมีเว้นวรรค) แล้วนับจำนวน<b>สระภาษาอังกฤษ</b> (a e i o u ทั้งตัวพิมพ์เล็กและใหญ่) และจำนวน<b>ตัวพิมพ์ใหญ่</b><br>
+    body: `รับข้อความ 1 คำ (ไม่มีเว้นวรรค) แล้วนับจำนวน<b>สระภาษาอังกฤษ</b> (a e i o u ทั้งตัวพิมพ์เล็กและใหญ่) และจำนวน<b>ตัวพิมพ์ใหญ่</b><br>
+คำใบ้: ตัวพิมพ์ใหญ่ A-Z มีรหัส ASCII น้อยกว่าตัวพิมพ์เล็กอยู่ 32<br>
 เติมโค้ดในช่อง <code>_____</code><br>
 <b>Output:</b> บรรทัดแรก <code>Vowels = x</code> บรรทัดสอง <code>Uppercase = y</code>`,
     starter: `#include <iostream>
@@ -170,17 +171,17 @@ using namespace std;
 
 int main() {
     string text;
-    getline(cin, text);
+    cin >> text;
     int vowels = 0, upper = 0;
     int i = 0;
     while (i < text._____()) {
         char c = text[i];
-        char lc = tolower(c);
-        if (lc == 'a' || lc == 'e' || lc == 'i' || _____ || lc == 'u') {
-            vowels++;
-        }
         if (c >= 'A' && c <= _____) {
             upper++;
+            c = c + _____;
+        }
+        if (c == 'a' || c == 'e' || c == 'i' || _____ || c == 'u') {
+            vowels++;
         }
         i++;
     }
@@ -190,12 +191,13 @@ int main() {
 }
 `, // starter code shown to the student
     tests: [ // hidden test cases: stdin -> expected output
-      {input: "Hello World\n", expected: "Vowels = 3\nUppercase = 2\n"},
-      {input: "AEIOU aeiou\n", expected: "Vowels = 10\nUppercase = 5\n"},
+      {input: "HelloWorld\n", expected: "Vowels = 3\nUppercase = 2\n"},
+      {input: "AEIOUaeiou\n", expected: "Vowels = 10\nUppercase = 5\n"},
       {input: "rhythm\n", expected: "Vowels = 0\nUppercase = 0\n"},
-      {input: "C++ Programming Is FUN\n", expected: "Vowels = 5\nUppercase = 6\n"},
-      {input: "Chiang Mai University\n", expected: "Vowels = 8\nUppercase = 3\n"},
-      {input: "xyz\n", expected: "Vowels = 0\nUppercase = 0\n"}
+      {input: "CppProgrammingIsFUN\n", expected: "Vowels = 5\nUppercase = 6\n"},
+      {input: "ChiangMaiUniversity\n", expected: "Vowels = 8\nUppercase = 3\n"},
+      {input: "xyz\n", expected: "Vowels = 0\nUppercase = 0\n"},
+      {input: "Programming\n", expected: "Vowels = 3\nUppercase = 1\n"}
     ],
     samples: 1
   },

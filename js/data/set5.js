@@ -161,7 +161,7 @@ int main() {
     title: "สลับตัวพิมพ์เล็ก/ใหญ่",
     kind: "fix", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["string","while"],
-    body: `รับข้อความ 1 บรรทัด แล้วสลับตัวพิมพ์เล็ก↔ใหญ่ของตัวอักษรภาษาอังกฤษ (ตัวอื่นคงเดิม) และนับจำนวนตัวอักษรที่ถูกสลับ<br>
+    body: `รับข้อความ 1 คำ (ไม่มีเว้นวรรค) แล้วสลับตัวพิมพ์เล็ก↔ใหญ่ของตัวอักษรภาษาอังกฤษ (ตัวอื่นคงเดิม) และนับจำนวนตัวอักษรที่ถูกสลับ<br>
 โค้ดด้านล่างมีข้อผิดพลาด<b>ทั้ง syntax และ logic</b> จงแก้ให้ถูกต้อง<br>
 <b>Output:</b> บรรทัดแรกเป็นข้อความที่สลับแล้ว บรรทัดสอง <code>Changed = จำนวน</code>`,
     starter: `#include <iostream>
@@ -170,9 +170,9 @@ using namespace std;
 
 int main() {
     string s;
-    getline(cin, s);
+    cin >> s;
     int changed = 0;
-    for (int i = 0; i < s.length(); i++) {
+    for (int i = 0; i < s.size(); i++) {
         if (s[i] >= 'a' && s[i] <= 'z') {
             s[i] = s[i] - 32;
         }
@@ -187,11 +187,12 @@ int main() {
 }
 `, // starter code shown to the student
     tests: [ // hidden test cases: stdin -> expected output
-      {input: "Hello World\n", expected: "hELLO wORLD\nChanged = 10\n"},
-      {input: "abc DEF 123\n", expected: "ABC def 123\nChanged = 6\n"},
+      {input: "HelloWorld\n", expected: "hELLOwORLD\nChanged = 10\n"},
+      {input: "abcDEF123\n", expected: "ABCdef123\nChanged = 6\n"},
       {input: "12345\n", expected: "12345\nChanged = 0\n"},
-      {input: "C++ Is Great!\n", expected: "c++ iS gREAT!\nChanged = 8\n"},
-      {input: "cPe102\n", expected: "CpE102\nChanged = 3\n"}
+      {input: "C++IsGreat!\n", expected: "c++iSgREAT!\nChanged = 8\n"},
+      {input: "cPe102\n", expected: "CpE102\nChanged = 3\n"},
+      {input: "aZ\n", expected: "Az\nChanged = 2\n"}
     ],
     samples: 1
   },

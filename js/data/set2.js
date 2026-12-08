@@ -171,7 +171,7 @@ using namespace std;
 
 bool isPalindrome(string s) {
     int left = 0;
-    int right = s.length();
+    int right = s.size();
     while (left < right) {
         if (s[left] != s[right]) {
             return false;

@@ -154,9 +154,9 @@ int main() {
     title: "รหัสเลื่อนตัวอักษร (Caesar)",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["string","while"],
-    body: `รับ <code>k</code> (เลื่อนไปข้างหน้า k ตำแหน่ง) แล้วรับข้อความ 1 บรรทัด เข้ารหัสเฉพาะ<b>ตัวพิมพ์เล็ก a-z</b> โดยเลื่อนวนกลับจาก z ไป a ได้ ตัวอักษรอื่นคงเดิม<br>
+    body: `รับ <code>k</code> (เลื่อนไปข้างหน้า k ตำแหน่ง) แล้วรับข้อความ 1 คำ (ไม่มีเว้นวรรค) เข้ารหัสเฉพาะ<b>ตัวพิมพ์เล็ก a-z</b> โดยเลื่อนวนกลับจาก z ไป a ได้ ตัวอักษรอื่นคงเดิม<br>
 เติมโค้ดในช่อง <code>_____</code><br>
-<b>Input:</b> บรรทัดแรกคือ k บรรทัดสองคือข้อความ &nbsp; <b>Output:</b> ข้อความที่เข้ารหัสแล้ว`,
+<b>Input:</b> k แล้วตามด้วยข้อความ &nbsp; <b>Output:</b> ข้อความที่เข้ารหัสแล้ว`,
     starter: `#include <iostream>
 #include <string>
 using namespace std;
@@ -164,11 +164,9 @@ using namespace std;
 int main() {
     int k;
     string text;
-    cin >> k;
-    cin.ignore();
-    getline(cin, text);
+    cin >> k >> text;
     int i = 0;
-    while (i < text.length()) {
+    while (i < text.size()) {
         if (text[i] >= 'a' && text[i] <= 'z') {
             text[i] = 'a' + (text[i] - _____ + k) % _____;
         }
@@ -179,12 +177,13 @@ int main() {
 }
 `, // starter code shown to the student
     tests: [ // hidden test cases: stdin -> expected output
-      {input: "3\nhello world\n", expected: "khoor zruog\n"},
-      {input: "1\nxyz abc\n", expected: "yza bcd\n"},
-      {input: "13\nHello, World!\n", expected: "Hryyb, Wbeyq!\n"},
-      {input: "0\nsame text\n", expected: "same text\n"},
-      {input: "25\nattack at dawn\n", expected: "zsszbj zs czvm\n"},
-      {input: "5\nCPE102 is fun\n", expected: "CPE102 nx kzs\n"}
+      {input: "3\nhello\n", expected: "khoor\n"},
+      {input: "1\nxyz\n", expected: "yza\n"},
+      {input: "13\nHello,World!\n", expected: "Hryyb,Wbeyq!\n"},
+      {input: "0\nsame\n", expected: "same\n"},
+      {input: "25\nattack\n", expected: "zsszbj\n"},
+      {input: "5\nCPE102isfun\n", expected: "CPE102nxkzs\n"},
+      {input: "7\nzebra\n", expected: "gliyh\n"}
     ],
     samples: 1
   },

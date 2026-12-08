@@ -161,6 +161,7 @@ int main() {
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["string","function","while"],
     body: `รหัสผ่านที่ "Strong" ต้องยาวอย่างน้อย 8 ตัวอักษร และมีตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และตัวเลขอย่างน้อยอย่างละ 1 ตัว (รับรหัสผ่านที่ไม่มีเว้นวรรค 1 คำ)<br>
+คำใบ้: ตัวอักษรเรียงตามรหัส ASCII ต่อเนื่องกัน เช่น 'A' ถึง 'Z'<br>
 เติมโค้ดในช่อง <code>_____</code><br>
 <b>Output:</b> <code>Strong</code> หรือ <code>Weak</code>`,
     starter: `#include <iostream>
@@ -170,13 +171,13 @@ using namespace std;
 bool isStrong(string pw) {
     bool hasUpper = false, hasLower = false, hasDigit = false;
     int i = 0;
-    while (i < pw.length()) {
-        if (_____(pw[i])) hasUpper = true;
-        if (islower(pw[i])) hasLower = true;
-        if (isdigit(_____)) hasDigit = true;
+    while (i < pw.size()) {
+        if (pw[i] >= 'A' && pw[i] <= _____) hasUpper = true;
+        if (pw[i] >= 'a' && pw[i] <= 'z') hasLower = true;
+        if (pw[i] >= _____ && pw[i] <= '9') hasDigit = true;
         i++;
     }
-    return pw.length() >= _____ && hasUpper && hasLower && hasDigit;
+    return pw.size() >= _____ && hasUpper && hasLower && hasDigit;
 }
 
 int main() {

@@ -133,7 +133,7 @@ int main() {
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["cmath","function","if-else"],
     body: `หารากของสมการ <code>ax² + bx + c = 0</code> เมื่อ a ≠ 0 โดยหาค่า discriminant D = b² − 4ac<br>
-ถ้า D &lt; 0 พิมพ์ <code>No real roots</code> ถ้า D ≥ 0 พิมพ์ <code>x1 = ค่า</code> (รากที่มากกว่า) และ <code>x2 = ค่า</code> (รากที่น้อยกว่า) (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)<br>
+ถ้า D &lt; 0 พิมพ์ <code>No real roots</code> ถ้า D ≥ 0 พิมพ์ <code>x1 = ค่า</code> โดย x1 = (−b + √D) / 2a และ <code>x2 = ค่า</code> โดย x2 = (−b − √D) / 2a (แสดงด้วย cout ปกติ ไม่ต้องกำหนดจำนวนทศนิยม)<br>
 เติมโค้ดในช่อง <code>_____</code> &nbsp; <b>Input:</b> a b c`,
     starter: `#include <iostream>
 #include <cmath>
@@ -152,8 +152,8 @@ int main() {
     } else {
         double x1 = (-b + _____(D)) / (2 * a);
         double x2 = (-b - sqrt(D)) / (2 * a);
-        cout << "x1 = " << max(x1, x2) << endl;
-        cout << "x2 = " << min(x1, x2) << endl;
+        cout << "x1 = " << x1 << endl;
+        cout << "x2 = " << x2 << endl;
     }
     return 0;
 }
@@ -163,53 +163,49 @@ int main() {
       {input: "1 2 1\n", expected: "x1 = -1\nx2 = -1\n"},
       {input: "1 0 1\n", expected: "No real roots\n"},
       {input: "2 4 -6\n", expected: "x1 = 1\nx2 = -3\n"},
-      {input: "-1 0 4\n", expected: "x1 = 2\nx2 = -2\n"},
+      {input: "-1 0 4\n", expected: "x1 = -2\nx2 = 2\n"},
       {input: "1 1 -1\n", expected: "x1 = 0.618034\nx2 = -1.61803\n"}
     ],
     samples: 1
   },
   {
     id: "s4q5",
-    title: "นับจำนวนคำและคำที่ยาวที่สุด",
+    title: "คำที่ยาวที่สุด",
     kind: "fill", // flow = เขียนตาม flowchart, fix = แก้โค้ด, fill = เติมโค้ด
     tags: ["string","while"],
-    body: `รับประโยค 1 บรรทัด (คำคั่นด้วยเว้นวรรค 1 ช่องเสมอ ไม่มีเว้นวรรคหัวท้าย และมีอย่างน้อย 1 คำ) นับจำนวนคำ และหาความยาวของคำที่ยาวที่สุด<br>
+    body: `รับจำนวนคำ <code>n</code> (n ≥ 1) แล้วรับคำ n คำ (แต่ละคำไม่มีเว้นวรรค) หา<b>ความยาวของคำที่ยาวที่สุด</b>และ<b>คำนั้น</b> (ถ้ามีหลายคำยาวเท่ากัน ให้เลือกคำที่มาก่อน)<br>
 เติมโค้ดในช่อง <code>_____</code><br>
-<b>Output:</b> <code>Words = จำนวนคำ</code> และ <code>Longest = ความยาว</code>`,
+<b>Input:</b> n แล้วตามด้วยคำ n คำ<br>
+<b>Output:</b> <code>Longest length = ความยาว</code> และ <code>Longest word = คำ</code>`,
     starter: `#include <iostream>
 #include <string>
 using namespace std;
 
 int main() {
-    string line;
-    getline(cin, line);
-    int words = 1;
-    int current = 0;
-    int longest = 0;
-    int i = 0;
-    while (i < line.length()) {
-        if (line[i] == _____) {
-            words++;
-            current = 0;
-        } else {
-            current++;
-            if (current > longest) {
-                longest = _____;
-            }
+    int n, i = 0, longest = 0;
+    string word, best;
+    cin >> n;
+    while (i < _____) {
+        cin >> word;
+        if (word._____() > longest) {
+            longest = word.size();
+            best = _____;
         }
         _____;
     }
-    cout << "Words = " << words << endl;
-    cout << "Longest = " << longest << endl;
+    cout << "Longest length = " << longest << endl;
+    cout << "Longest word = " << best << endl;
     return 0;
 }
 `, // starter code shown to the student
     tests: [ // hidden test cases: stdin -> expected output
-      {input: "Hello\n", expected: "Words = 1\nLongest = 5\n"},
-      {input: "I love C plus plus\n", expected: "Words = 5\nLongest = 4\n"},
-      {input: "programming is fun\n", expected: "Words = 3\nLongest = 11\n"},
-      {input: "a bb ccc dddd\n", expected: "Words = 4\nLongest = 4\n"},
-      {input: "Chiang Mai University Engineering\n", expected: "Words = 4\nLongest = 11\n"}
+      {input: "1\nHello\n", expected: "Longest length = 5\nLongest word = Hello\n"},
+      {input: "5\nI love C plus plus\n", expected: "Longest length = 4\nLongest word = love\n"},
+      {input: "3\nprogramming is fun\n", expected: "Longest length = 11\nLongest word = programming\n"},
+      {input: "4\na bb ccc dddd\n", expected: "Longest length = 4\nLongest word = dddd\n"},
+      {input: "4\nChiang Mai University Engineering\n", expected: "Longest length = 11\nLongest word = Engineering\n"},
+      {input: "4\ncat dog bat rat\n", expected: "Longest length = 3\nLongest word = cat\n"},
+      {input: "3\ndddd ccc aaaa\n", expected: "Longest length = 4\nLongest word = dddd\n"}
     ],
     samples: 1
   },
